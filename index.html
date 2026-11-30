@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ITMI CAMPUS - Student Portal</title>
+<title>Student Portal</title>
 <style>
   :root {
     --primary: #0b4628;
@@ -163,9 +163,9 @@
 </header>
 
 <div class="top-nav no-print" id="normalNav">
-  <button class="nav-btn active" id="nav-profile" onclick="switchSection('sec-profile', this)">🏛️ Profile & ආයතන විස්තර</button>
-  <button class="nav-btn" id="nav-gallery" onclick="switchSection('sec-gallery', this)">🖼️ Gallery</button>
-  <button class="nav-btn" id="nav-apply" onclick="switchSection('sec-apply', this)">📝 විභාග අයදුම්පත්</button>
+  <button type="button" class="nav-btn active" id="nav-profile" onclick="switchSection('sec-profile', this)">🏛️ Profile & ආයතන විස්තර</button>
+  <button type="button" class="nav-btn" id="nav-gallery" onclick="switchSection('sec-gallery', this)">🖼️ Gallery</button>
+  <button type="button" class="nav-btn" id="nav-apply" onclick="switchSection('sec-apply', this)">📝 විභාග අයදුම්පත්</button>
 </div>
 
 <div class="container">
@@ -217,7 +217,8 @@
           <input type="date" id="applyDate">
         </div>
       </div>
-      <button class="btn btn-wa" onclick="submitExamApplication()">✅ අයදුම්පත Submit කරන්න</button>
+      <button type="button" class="btn btn-wa" onclick="submitExamApplication()">✅ අයදුම්පත Submit කරන්න</button>
+      <div id="applyStatusMsg" style="margin-top:10px; font-weight:bold; color:#0b4628;"></div>
     </div>
   </div>
 
@@ -231,12 +232,12 @@
         </div>
         <div id="mcqTimerPanel">
           ⏱️ <b>MCQ Time:</b> <b id="mcqClockText" style="color:#1d4ed8;">10:00</b>
-          <button class="btn btn-blue" style="margin:0; padding:4px 9px;" onclick="runMcqTimer()">Start MCQ</button>
-          <button class="btn btn-gray" style="margin:0; padding:4px 9px;" onclick="openEssayStage()">Next: Essay</button>
+          <button type="button" class="btn btn-blue" style="margin:0; padding:4px 9px;" onclick="runMcqTimer()">Start MCQ</button>
+          <button type="button" class="btn btn-gray" style="margin:0; padding:4px 9px;" onclick="openEssayStage()">Next: Essay</button>
         </div>
         <div id="essayTimerPanel" style="display:none;">
           ⏳ <b>Essay Time:</b> <b id="essayClockText" style="color:#b91c1c;">20:00</b>
-          <button class="btn btn-gold" style="margin:0; padding:4px 9px;" onclick="runEssayTimer()">Start Essay</button>
+          <button type="button" class="btn btn-gold" style="margin:0; padding:4px 9px;" onclick="runEssayTimer()">Start Essay</button>
         </div>
       </div>
 
@@ -256,9 +257,9 @@
     <div id="scoreOutputBox" class="card" style="display:none; background:#f0fdf4; border-color:#22c55e;"></div>
 
     <div class="no-print" style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
-      <button class="btn btn-wa" onclick="submitStudentPaper(false, false)">✅ Paper Submit කරන්න</button>
-      <button class="btn btn-gold" onclick="downloadEssayPdf()">📄 Essay PDF Download (Single A4)</button>
-      <button class="btn btn-blue" onclick="sendWhatsAppForwardNotice()">📲 WhatsApp වෙත යවන්න</button>
+      <button type="button" class="btn btn-wa" onclick="submitStudentPaper(false, false)">✅ Paper Submit කරන්න</button>
+      <button type="button" class="btn btn-gold" onclick="downloadEssayPdf()">📄 Essay PDF Download (Single A4)</button>
+      <button type="button" class="btn btn-blue" onclick="sendWhatsAppForwardNotice()">📲 WhatsApp වෙත යවන්න</button>
     </div>
 
     <div id="essayPdfBox" class="pdf-output-sheet" style="display:none;" oncopy="return false;" oncut="return false;">
@@ -283,24 +284,24 @@
     <p style="font-size:0.88rem;">
       Paper එකෙන් පිට 2 වතාවක් Touch කළ බැවින් Link එක Block වී ඇත.
     </p>
-    <button class="btn btn-wa" style="width:100%; justify-content:center;" onclick="sendLockAlertToAdmin()">
+    <button type="button" class="btn btn-wa" style="width:100%; justify-content:center;" onclick="sendLockAlertToAdmin()">
       📲 Admin WhatsApp Alert යවන්න
     </button>
 
     <div style="margin-top:14px; text-align:left; background:#7f1d1d; padding:12px; border-radius:10px;">
       <label style="color:#fde047; margin-top:0;">WhatsApp හරහා එවූ අංකය ටයිප් කරන්න:</label>
       <input type="text" id="waUnlockCodeInput" placeholder="Admin එවූ අංකය" style="color:#111; background:#fff;">
-      <button class="btn btn-gold" style="width:100%; justify-content:center;" onclick="verifyWaUnlockCode()">
+      <button type="button" class="btn btn-gold" style="width:100%; justify-content:center;" onclick="verifyWaUnlockCode()">
         ✅ අංකය තහවුරු කර Options ගන්න
       </button>
     </div>
 
     <div id="waTwoOptionsBox" style="display:none; margin-top:12px; background:#064e3b; padding:12px; border-radius:10px;">
       <p style="margin:0 0 8px; font-weight:bold; color:#a7f3d0;">🔓 විකල්ප දෙකෙන් එකක් තෝරන්න:</p>
-      <button class="btn btn-blue" style="width:100%; justify-content:center;" onclick="chooseUnlockOption('CONTINUE')">
+      <button type="button" class="btn btn-blue" style="width:100%; justify-content:center;" onclick="chooseUnlockOption('CONTINUE')">
         ▶️ Option 1: එතැන් සිට ඉදිරියට කරගෙන යන්න
       </button>
-      <button class="btn btn-gold" style="width:100%; justify-content:center;" onclick="chooseUnlockOption('REATTEMPT')">
+      <button type="button" class="btn btn-gold" style="width:100%; justify-content:center;" onclick="chooseUnlockOption('REATTEMPT')">
         🔁 Option 2: නැවත අවස්ථාව (Re-Attempt) ලබා ගන්න
       </button>
     </div>
@@ -350,13 +351,19 @@
   }
 
   function getDb() {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultDb();
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultDb();
+    } catch (e) {
+      return defaultDb();
+    }
   }
 
   let stored = getDb();
 
   function saveLocal() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+    } catch (e) {}
   }
 
   function normalizeWaPhone(raw) {
@@ -365,16 +372,21 @@
     return digits;
   }
 
-  function syncToGoogleDriveScript(payloadObj) {
+  async function syncToGoogleDriveScript(payloadObj) {
     const targetUrl = stored.driveScriptUrl || DEFAULT_DRIVE_URL;
-    if (!targetUrl) return;
+    if (!targetUrl) return { ok: false, reason: "NO_URL" };
     const body = Object.assign({ orgCode: ORG_CODE }, payloadObj);
-    fetch(targetUrl, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    }).catch(() => {});
+    try {
+      await fetch(targetUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(body)
+      });
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, reason: err && err.message ? err.message : "FETCH_ERROR" };
+    }
   }
 
   let paperData = null;
@@ -392,9 +404,19 @@
     document.getElementById("instProfileName").innerText = stored.profileName;
     document.getElementById("instProfileRole").innerText = stored.profileRole;
     document.getElementById("instProfileBio").innerText = stored.profileBio;
-    document.getElementById("instProfilePhoto").src = stored.profilePhoto;
+    if (stored.profilePhoto) {
+      document.getElementById("instProfilePhoto").src = stored.profilePhoto;
+    }
     document.getElementById("appCountLabel").innerText = (stored.applicants || []).length;
-    document.getElementById("applySubject").innerHTML = (stored.subjects || []).map(s => `<option value="${s}">${s}</option>`).join("");
+
+    const subs = (Array.isArray(stored.subjects) && stored.subjects.length > 0)
+      ? stored.subjects
+      : ["Anatomy", "Ceylon Massage Therapy"];
+    const sel = document.getElementById("applySubject");
+    const prevVal = sel.value;
+    sel.innerHTML = subs.map(s => `<option value="${s}">${s}</option>`).join("");
+    if (prevVal && subs.includes(prevVal)) sel.value = prevVal;
+
     document.getElementById("publicGalleryGrid").innerHTML = (stored.gallery || []).map(src => `<div class="gallery-tile"><img src="${src}" alt="Gallery"></div>`).join("");
   }
 
@@ -411,8 +433,11 @@
           stored.profileName = json.profile.profileName || stored.profileName;
           stored.profileRole = json.profile.profileRole || stored.profileRole;
           stored.profileBio = json.profile.profileBio || stored.profileBio;
-          stored.profilePhoto = json.profile.profilePhoto || stored.profilePhoto;
+          if (json.profile.profilePhoto) stored.profilePhoto = json.profile.profilePhoto;
           stored.phoneWa = json.profile.phoneWa || stored.phoneWa;
+        }
+        if (Array.isArray(json.applicants)) {
+          stored.applicants = json.applicants;
         }
         if (json.controls && currentPaperCode && json.controls[currentPaperCode]) {
           stored.adminControls[currentPaperCode] = Object.assign(
@@ -570,12 +595,18 @@
     if (btn) btn.classList.add("active");
   }
 
-  function submitExamApplication() {
-    const name = document.getElementById("applyName").value.trim();
-    const wa = document.getElementById("applyWa").value.trim();
-    const subject = document.getElementById("applySubject").value;
+  async function submitExamApplication() {
+    const name = (document.getElementById("applyName").value || "").trim();
+    const wa = (document.getElementById("applyWa").value || "").trim();
+    const subject = document.getElementById("applySubject").value || "Anatomy";
     const appDate = document.getElementById("applyDate").value || new Date().toISOString().slice(0, 10);
-    if (!name) return alert("අයදුම්කරුගේ නම ලියන්න.");
+    const statusBox = document.getElementById("applyStatusMsg");
+
+    if (!name) {
+      statusBox.style.color = "#dc2626";
+      statusBox.innerText = "❌ කරුණාකර අයදුම්කරුගේ නම ලියන්න.";
+      return alert("අයදුම්කරුගේ නම ලියන්න.");
+    }
 
     stored = getDb();
     const appRec = {
@@ -588,14 +619,28 @@
       applyDate: appDate,
       time: new Date().toLocaleString()
     };
+    if (!Array.isArray(stored.applicants)) stored.applicants = [];
     stored.applicants.push(appRec);
     saveLocal();
-    syncToGoogleDriveScript(appRec);
+    document.getElementById("appCountLabel").innerText = stored.applicants.length;
+
+    statusBox.style.color = "#155e9c";
+    statusBox.innerText = "⏳ අයදුම්පත Submit කරමින් පවතී...";
+
+    const syncRes = await syncToGoogleDriveScript(appRec);
 
     document.getElementById("applyName").value = "";
     document.getElementById("applyWa").value = "";
-    document.getElementById("appCountLabel").innerText = stored.applicants.length;
-    alert("✅ ඔබගේ විභාග අයදුම්පත Submit විය!");
+
+    if (syncRes.ok) {
+      statusBox.style.color = "#059669";
+      statusBox.innerText = `✅ "${name}" (${subject} - ${appDate}) අයදුම්පත සාර්ථකව Submit විය!`;
+      alert("✅ ඔබගේ විභාග අයදුම්පත Submit විය!");
+    } else {
+      statusBox.style.color = "#d97706";
+      statusBox.innerText = `⚠️ Local save විය; නමුත් Server sync ගැටලුවක් (${syncRes.reason}).`;
+      alert("⚠️ අයදුම්පත save වුණා; නමුත් server sync ගැටලුවක් ඇත.");
+    }
   }
 
   function selectMcqOption(qId, optIdx, totalMcq) {
