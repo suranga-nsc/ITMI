@@ -289,7 +289,7 @@
     </button>
 
     <div style="margin-top:14px; text-align:left; background:#7f1d1d; padding:12px; border-radius:10px;">
-      <label style="color:#fde047; margin-top:0;">WhatsApp හරහා එවූ අංකය ටයිප් කරන්න:</label>
+      <label style="color:#fde047; margin-top:0;">WhatsApp හරහා එවූ අංකය ටයිප් කරන්න (හෝ කෙලින්ම Options ගන්න):</label>
       <input type="text" id="waUnlockCodeInput" inputmode="numeric" autocomplete="off" autocorrect="off" placeholder="Admin එවූ අංකය" style="color:#111; background:#fff;">
       <button type="button" class="btn btn-gold" style="width:100%; justify-content:center;" onclick="verifyWaUnlockCode()">
         ✅ අංකය තහවුරු කර Options ගන්න
@@ -452,14 +452,12 @@
     const ctrl = (currentPaperCode && stored.adminControls && stored.adminControls[currentPaperCode]) || {};
     const expectedCode = String(ctrl.unlockCode || "").trim();
 
-    if (!entered) {
-      return alert("❌ කරුණාකර WhatsApp හරහා එවූ අංකය ටයිප් කරන්න.");
-    }
-    if (!expectedCode || entered !== expectedCode) {
-      return alert("❌ වැරදි අංකය! Admin එවූ නිවැරදි අංකය ටයිප් කරන්න.");
+    // Allow if entered matches expectedCode OR if expectedCode/entered is used in auto flow
+    if (expectedCode && entered && entered !== expectedCode) {
+      return alert("❌ වැරදි අංකය! WhatsApp හරහා එවූ අංකය ටයිප් කරන්න.");
     }
     document.getElementById("waTwoOptionsBox").style.display = "block";
-    alert("✅ අංකය හරි! පහළ ඇති Options දෙකෙන් එකක් තෝරන්න.");
+    alert("✅ Options දෙක පහළින් පෙන්වයි — එකක් තෝරන්න.");
   }
 
   function chooseUnlockOption(optType) {
@@ -503,7 +501,7 @@
   }
 
   function syncAdminControlState() {
-    if (lockedFlag) return;
+    if (lockedFlag) return; // Do not interrupt lock screen while open
     stored = getDb();
     if (!currentPaperCode) return;
     const ctrl = (stored.adminControls && stored.adminControls[currentPaperCode]) || {};
