@@ -30,7 +30,7 @@
     border-top: 5px solid var(--gold); text-align: center;
   }
 
-  #adminWorkspace { display: none; max-width: 1220px; margin: 14px auto; padding: 0 12px; }
+  #adminWorkspace { display: none; max-width: 1240px; margin: 14px auto; padding: 0 12px; }
   .top-nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 14px; }
   .nav-btn {
     background: #fff; border: 2px solid var(--primary); color: var(--primary);
@@ -63,6 +63,7 @@
   .btn-gold { background: var(--gold); color: #111; }
   .btn-blue { background: var(--secondary); color: #fff; }
   .btn-red { background: #dc2626; color: #fff; }
+  .btn-gray { background: #64748b; color: #fff; }
 
   .card {
     background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px;
@@ -83,10 +84,32 @@
   th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: top; }
   th { background: #0b4628; color: #fff; }
 
+  .qp-print-sheet {
+    display: none; background: #fff; padding: 16px; border: 2px solid #0f172a;
+    border-radius: 10px; margin-top: 14px;
+  }
+
+  #fullAnswerModal {
+    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75);
+    z-index: 9999; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-card {
+    background: #fff; max-width: 820px; width: 100%; max-height: 88vh; overflow-y: auto;
+    border-radius: 14px; padding: 20px; border-top: 5px solid var(--gold);
+  }
+
   footer {
     position: fixed; bottom: 0; left: 0; right: 0; background: #062817;
     color: var(--gold); text-align: center; padding: 8px; font-size: 0.85rem;
     border-top: 2px solid var(--gold); z-index: 100;
+  }
+
+  @page { size: A4; margin: 12mm; }
+  @media print {
+    header, .top-nav, .no-print, footer, #adm-profile, #adm-students, #adm-results, #fullAnswerModal,
+    #adm-subjects > .card:not(.printable-card) { display: none !important; }
+    .qp-print-sheet { display: block !important; border: none !important; padding: 0 !important; }
+    body { background: #fff; margin: 0; padding: 0; }
   }
 </style>
 </head>
@@ -109,8 +132,8 @@
   <div class="top-nav">
     <button type="button" class="nav-btn active" id="tab-profile" onclick="switchAdminTab('adm-profile', this)">🏛️ Profile & Link Generator</button>
     <button type="button" class="nav-btn" id="tab-subjects" onclick="switchAdminTab('adm-subjects', this)">📚 විෂයයන්, MCQ & Essay</button>
-    <button type="button" class="nav-btn" id="tab-students" onclick="switchAdminTab('adm-students', this)">👥 ළමයි & Lock Codes</button>
-    <button type="button" class="nav-btn" id="tab-results" onclick="switchAdminTab('adm-results', this)">📊 Results</button>
+    <button type="button" class="nav-btn" id="tab-students" onclick="switchAdminTab('adm-students', this)">👥 Register වූ ළමයි & Lock</button>
+    <button type="button" class="nav-btn" id="tab-results" onclick="switchAdminTab('adm-results', this)">📊 Results & පූර්ණ පත්‍ර</button>
   </div>
 
   <div id="adm-profile" class="section-box active">
@@ -152,18 +175,25 @@
 
     <div class="card">
       <h3 style="margin-top:0; color:var(--primary);">🔗 Student Portal & Paper Link Generator</h3>
-      <div class="grid-3">
+      <div class="grid-4">
         <div>
-          <label>ශිෂ්‍යයාගේ නම (Student Name):</label>
-          <input type="text" id="genStuName" placeholder="ශිෂ්‍යයාගේ නම ඇතුළත් කරන්න">
+          <label>ශිෂ්‍යයාගේ නම:</label>
+          <input type="text" id="genStuName" placeholder="ශිෂ්‍යයාගේ නම">
         </div>
         <div>
-          <label>විභාග පත්‍රයේ නම (Paper Name):</label>
+          <label>විභාග පත්‍රයේ නම:</label>
           <input type="text" id="genPaperName" value="Anatomy විභාග ප්‍රශ්න පත්‍රය">
         </div>
         <div>
           <label>විෂය (Subject):</label>
           <select id="genSubject" onchange="syncSubjectSelectors(this.value)"></select>
+        </div>
+        <div>
+          <label>ප්‍රශ්න එතනම ලියනවාද?</label>
+          <select id="genEssayMode">
+            <option value="ONLINE">ඔව් — එතනම ලියනවා (Online Typing)</option>
+            <option value="MANUAL_PDF">නැහැ — කොළයේ ලියා PDF කරනවා (Manual PDF)</option>
+          </select>
         </div>
       </div>
       <button type="button" class="btn btn-gold" onclick="generateStudentPaperLink()">✨ Paper Link එක සාදා WhatsApp යවන්න</button>
@@ -172,7 +202,7 @@
   </div>
 
   <div id="adm-subjects" class="section-box">
-    <h2>📚 විෂයයන්, MCQ (50) & Essay ප්‍රශ්න (2, 3, 5 ලකුණු)</h2>
+    <h2>📚 විෂයයන්, MCQ (50) & Essay ප්‍රශ්න (ලකුණු 2, 3, 5)</h2>
 
     <div class="card">
       <label>අලුත් විෂයක් (Subject) එක් කරන්න:</label>
@@ -232,23 +262,24 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
         <button type="button" class="btn btn-blue" onclick="autoGenerateFromSourceOrAnatomy()">⚡ Auto Generate MCQ + 2, 3, 5 Essay</button>
         <button type="button" class="btn btn-wa" onclick="saveEditedQuestionBank()">💾 වෙනස්කම් Save කරන්න</button>
+        <button type="button" class="btn btn-gold" onclick="downloadQuestionPaperPdf()">📄 MCQ & Essay PDF Download (A4)</button>
       </div>
       <p id="qBankStatusText" style="margin-top:8px; font-weight:bold; color:#155e9c;"></p>
     </div>
 
-    <div class="card">
-      <h3 style="margin-top:0; color:var(--primary);">📝 MCQ ප්‍රශ්න</h3>
-      <div id="mcqEditorList"></div>
-    </div>
+    <div class="card printable-card">
+      <h3 class="no-print" style="margin-top:0; color:var(--primary);">📝 MCQ ප්‍රශ්න (Edit & Delete)</h3>
+      <div class="no-print" id="mcqEditorList"></div>
 
-    <div class="card">
-      <h3 style="margin-top:0; color:var(--primary);">✍️ Essay ප්‍රශ්න (ලකුණු 2, ලකුණු 3, ලකුණු 5)</h3>
-      <div id="essayEditorList"></div>
+      <h3 class="no-print" style="margin-top:18px; color:var(--primary);">✍️ Essay ප්‍රශ්න — ලකුණු 2, 3, 5 (Edit & Delete)</h3>
+      <div class="no-print" id="essayEditorList"></div>
+
+      <div id="questionPaperPdfSheet" class="qp-print-sheet"></div>
     </div>
   </div>
 
   <div id="adm-students" class="section-box">
-    <h2>👥 Register වූ ළමයි & Lock Codes</h2>
+    <h2>👥 Register වූ ළමයි & Lock / Unlock Control</h2>
     <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
       <button type="button" class="btn btn-blue" style="margin:0;" onclick="syncFromRemoteAndRender(true)">🔄 Sync & Refresh</button>
       <button type="button" class="btn btn-red" style="margin:0;" onclick="clearAllApplicants()">🗑️ Clear All</button>
@@ -257,9 +288,19 @@
   </div>
 
   <div id="adm-results" class="section-box">
-    <h2>📊 Results & Submissions</h2>
+    <h2>📊 Results & පූර්ණ උත්තර පත්‍ර</h2>
     <button type="button" class="btn btn-blue" onclick="syncFromRemoteAndRender(true)">🔄 Sync & Refresh</button>
     <div id="resultsTableWrap"></div>
+  </div>
+</div>
+
+<div id="fullAnswerModal">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #e2e8f0; padding-bottom:8px;">
+      <h3 style="margin:0; color:var(--primary);">📄 පූර්ණ උත්තර පත්‍රය (Full Answer Sheet)</h3>
+      <button type="button" class="btn btn-red" style="margin:0; padding:5px 10px;" onclick="closeAnswerModal()">✖ වසන්න</button>
+    </div>
+    <div id="fullAnswerModalBody" style="margin-top:12px;"></div>
   </div>
 </div>
 
@@ -384,19 +425,12 @@
     for (let i = 1; i <= mcqCount; i++) {
       if (isAnatomy && sentences.length === 0 && i <= ANATOMY_MCQ_50_SI.length) {
         const item = ANATOMY_MCQ_50_SI[i - 1];
-        mcq.push({
-          id: `MCQ_${sub}_${i}`,
-          q: item.q,
-          opts: [...item.opts],
-          ans: item.ans
-        });
+        mcq.push({ id: `MCQ_${sub}_${i}_${Date.now()}_${Math.random().toString(36).slice(2,5)}`, q: item.q, opts: [...item.opts], ans: item.ans });
       } else {
-        const topic = sentences.length > 0
-          ? sentences[(i - 1) % sentences.length]
-          : `${sub} පාඩමේ ${((i - 1) % 15) + 1} වැනි කරුණ`;
+        const topic = sentences.length > 0 ? sentences[(i - 1) % sentences.length] : `${sub} පාඩමේ ${((i - 1) % 15) + 1} වැනි කරුණ`;
         const shortT = topic.length > 85 ? topic.slice(0, 82) + "..." : topic;
         mcq.push({
-          id: `MCQ_${sub}_${i}`,
+          id: `MCQ_${sub}_${i}_${Date.now()}_${Math.random().toString(36).slice(2,5)}`,
           q: `[${sub} - ප්‍රශ්නය ${i}] "${shortT}" සම්බන්ධයෙන් වඩාත් නිවැරදි ප්‍රකාශය කුමක්ද?`,
           opts: [
             `${shortT.slice(0, 42)} පිළිබඳ මූලික ව්‍යුහාත්මක/ක්‍රියාකාරී කරුණ`,
@@ -412,30 +446,30 @@
     const e2 = [];
     for (let i = 1; i <= e2Count; i++) {
       if (isAnatomy && sentences.length === 0 && i <= ANATOMY_E2_10_SI.length) {
-        e2.push({ id: `E2_${sub}_${i}`, q: ANATOMY_E2_10_SI[i - 1].q });
+        e2.push({ id: `E2_${sub}_${i}_${Math.random().toString(36).slice(2,5)}`, q: ANATOMY_E2_10_SI[i - 1].q });
       } else {
         const topic = sentences.length > 0 ? sentences[(i - 1) % sentences.length] : `${sub} කරුණ ${i}`;
-        e2.push({ id: `E2_${sub}_${i}`, q: `[${sub} - ලකුණු 2 #${i}] පහත කරුණ කෙටියෙන් පැහැදිලි කරන්න: ${topic} (ලකුණු 2)` });
+        e2.push({ id: `E2_${sub}_${i}_${Math.random().toString(36).slice(2,5)}`, q: `[${sub} - ලකුණු 2 #${i}] පහත කරුණ කෙටියෙන් පැහැදිලි කරන්න: ${topic} (ලකුණු 2)` });
       }
     }
 
     const e3 = [];
     for (let i = 1; i <= e3Count; i++) {
       if (isAnatomy && sentences.length === 0 && i <= ANATOMY_E3_10_SI.length) {
-        e3.push({ id: `E3_${sub}_${i}`, q: ANATOMY_E3_10_SI[i - 1].q });
+        e3.push({ id: `E3_${sub}_${i}_${Math.random().toString(36).slice(2,5)}`, q: ANATOMY_E3_10_SI[i - 1].q });
       } else {
         const topic = sentences.length > 0 ? sentences[(i + 1) % sentences.length] : `${sub} ක්‍රියාවලිය ${i}`;
-        e3.push({ id: `E3_${sub}_${i}`, q: `[${sub} - ලකුණු 3 #${i}] ව්‍යුහය, ක්‍රියාකාරිත්වය සහ භාවිතය විස්තර කරන්න: ${topic} (ලකුණු 3)` });
+        e3.push({ id: `E3_${sub}_${i}_${Math.random().toString(36).slice(2,5)}`, q: `[${sub} - ලකුණු 3 #${i}] ව්‍යුහය, ක්‍රියාකාරිත්වය සහ භාවිතය විස්තර කරන්න: ${topic} (ලකුණු 3)` });
       }
     }
 
     const e5 = [];
     for (let i = 1; i <= e5Count; i++) {
       if (isAnatomy && sentences.length === 0 && i <= ANATOMY_E5_10_SI.length) {
-        e5.push({ id: `E5_${sub}_${i}`, q: ANATOMY_E5_10_SI[i - 1].q });
+        e5.push({ id: `E5_${sub}_${i}_${Math.random().toString(36).slice(2,5)}`, q: ANATOMY_E5_10_SI[i - 1].q });
       } else {
         const topic = sentences.length > 0 ? sentences[(i + 3) % sentences.length] : `${sub} විස්තරාත්මක මාතෘකාව ${i}`;
-        e5.push({ id: `E5_${sub}_${i}`, q: `[${sub} - ලකුණු 5 #${i}] පහත මාතෘකාව පිළිබඳ සවිස්තරාත්මක රචනාවක් ලියන්න: ${topic} (ලකුණු 5)` });
+        e5.push({ id: `E5_${sub}_${i}_${Math.random().toString(36).slice(2,5)}`, q: `[${sub} - ලකුණු 5 #${i}] පහත මාතෘකාව පිළිබඳ සවිස්තරාත්මක රචනාවක් ලියන්න: ${topic} (ලකුණු 5)` });
       }
     }
 
@@ -567,6 +601,9 @@
     document.getElementById("cfgDriveUrl").value = db.driveScriptUrl || DEFAULT_DRIVE_URL;
     document.getElementById("cfgMcqMins").value = db.mcqMins || 10;
     document.getElementById("cfgEssayMins").value = db.essayMins || 20;
+    if (document.getElementById("genEssayMode")) {
+      document.getElementById("genEssayMode").value = db.essayMode || "ONLINE";
+    }
   }
 
   function saveAdminConfig() {
@@ -581,6 +618,9 @@
     db.driveScriptUrl = document.getElementById("cfgDriveUrl").value.trim() || DEFAULT_DRIVE_URL;
     db.mcqMins = parseInt(document.getElementById("cfgMcqMins").value, 10) || 10;
     db.essayMins = parseInt(document.getElementById("cfgEssayMins").value, 10) || 20;
+    if (document.getElementById("genEssayMode")) {
+      db.essayMode = document.getElementById("genEssayMode").value || "ONLINE";
+    }
     saveDb();
     populateConfigForm();
 
@@ -672,7 +712,7 @@
     renderQuestionBankEditor();
   }
 
-  function saveEditedQuestionBank() {
+  function readBankFromInputs() {
     db = loadDb();
     const sub = document.getElementById("bankSubjectSelect").value || (db.subjects && db.subjects[0]) || "Anatomy";
     if (!db.questionBank || !db.questionBank[sub]) {
@@ -698,9 +738,30 @@
         if (el) item.q = el.value;
       });
     });
+    return { sub, bank };
+  }
 
+  function saveEditedQuestionBank() {
+    const { sub } = readBankFromInputs();
     saveDb();
+    renderQuestionBankEditor();
     alert(`✅ ${sub} MCQ & Essay ප්‍රශ්න සුරැකුණා!`);
+  }
+
+  function deleteMcqQuestion(idx) {
+    const { sub, bank } = readBankFromInputs();
+    bank.mcq.splice(idx, 1);
+    db.questionBank[sub] = bank;
+    saveDb();
+    renderQuestionBankEditor();
+  }
+
+  function deleteEssayQuestion(grpKey, idx) {
+    const { sub, bank } = readBankFromInputs();
+    bank[grpKey].splice(idx, 1);
+    db.questionBank[sub] = bank;
+    saveDb();
+    renderQuestionBankEditor();
   }
 
   function renderQuestionBankEditor() {
@@ -715,8 +776,11 @@
     const bank = db.questionBank[sub];
     document.getElementById("mcqEditorList").innerHTML = (bank.mcq || []).map((q, idx) => `
       <div class="q-item-box">
-        <label>MCQ ${idx + 1}:</label>
-        <input type="text" id="edit_mcq_q_${idx}" value="${(q.q || "").replace(/"/g, "&quot;")}">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <label style="margin:0;">MCQ ${idx + 1}:</label>
+          <button type="button" class="btn btn-red" style="margin:0; padding:4px 9px;" onclick="deleteMcqQuestion(${idx})">🗑️ Delete</button>
+        </div>
+        <input type="text" id="edit_mcq_q_${idx}" value="${(q.q || "").replace(/"/g, "&quot;")}" style="margin-top:6px;">
         <div class="grid-2" style="margin-top:6px;">
           ${[0, 1, 2, 3].map(o => `
             <input type="text" id="edit_mcq_o_${idx}_${o}" value="${((q.opts && q.opts[o]) || "").replace(/"/g, "&quot;")}" placeholder="පිළිතුර ${o + 1}">
@@ -744,8 +808,11 @@
         eHtml += `<h4>${sec.label} (${arr.length})</h4>`;
         eHtml += arr.map((item, idx) => `
           <div class="q-item-box">
-            <label>${sec.label} #${idx + 1}:</label>
-            <input type="text" id="edit_${sec.key}_${idx}" value="${(item.q || "").replace(/"/g, "&quot;")}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <label style="margin:0;">${sec.label} #${idx + 1}:</label>
+              <button type="button" class="btn btn-red" style="margin:0; padding:4px 9px;" onclick="deleteEssayQuestion('${sec.key}', ${idx})">🗑️ Delete</button>
+            </div>
+            <input type="text" id="edit_${sec.key}_${idx}" value="${(item.q || "").replace(/"/g, "&quot;")}" style="margin-top:6px;">
           </div>
         `).join("");
       }
@@ -753,14 +820,51 @@
     document.getElementById("essayEditorList").innerHTML = eHtml || `<p>Essay ප්‍රශ්න නැත.</p>`;
   }
 
-  function createAndSendPaperLinkFor(stuName, subject, paperName, targetWaRaw) {
+  function downloadQuestionPaperPdf() {
+    const { sub, bank } = readBankFromInputs();
+    saveDb();
+
+    const mcqHtml = (bank.mcq || []).map((q, i) => `
+      <div style="margin-bottom:8px;">
+        <b>${i + 1}. ${q.q}</b><br>
+        ${(q.opts || []).map((o, oi) => `<span style="margin-right:12px;">(${oi + 1}) ${o}</span>`).join("")}
+      </div>
+    `).join("");
+
+    const eGroups = [
+      { title: "ලකුණු 2 Essay ප්‍රශ්න", items: bank.e2 || [] },
+      { title: "ලකුණු 3 Essay ප්‍රශ්න", items: bank.e3 || [] },
+      { title: "ලකුණු 5 Essay ප්‍රශ්න", items: bank.e5 || [] }
+    ];
+    const essayHtml = eGroups.map(g => `
+      <h4 style="margin:10px 0 6px; border-bottom:1px solid #94a3b8;">${g.title}</h4>
+      ${(g.items || []).map((it, idx) => `<div style="margin-bottom:6px;"><b>${idx + 1}.</b> ${it.q}</div>`).join("")}
+    `).join("");
+
+    const sheet = document.getElementById("questionPaperPdfSheet");
+    sheet.innerHTML = `
+      <div style="text-align:center; border-bottom:2px solid #0f172a; padding-bottom:6px; margin-bottom:10px;">
+        <h3 style="margin:0; color:#0b4628;">${db.campusTitle} (${ORG_CODE})</h3>
+        <p style="margin:3px 0;"><b>විෂය:</b> ${sub} | <b>MCQ:</b> ${(bank.mcq || []).length} | <b>Essay:</b> ${(bank.e2 || []).length + (bank.e3 || []).length + (bank.e5 || []).length}</p>
+      </div>
+      <h4 style="margin:8px 0 6px; border-bottom:1px solid #94a3b8;">MCQ ප්‍රශ්න</h4>
+      ${mcqHtml}
+      ${essayHtml}
+    `;
+    sheet.style.display = "block";
+    window.print();
+  }
+
+  function createAndSendPaperLinkFor(stuName, subject, paperName, targetWaRaw, chosenMode) {
     db = loadDb();
     if (!stuName) return alert("ශිෂ්‍යයාගේ නම ඇතුළත් කරන්න.");
+
+    const modeVal = chosenMode || (document.getElementById("genEssayMode") ? document.getElementById("genEssayMode").value : (db.essayMode || "ONLINE"));
+    db.essayMode = modeVal;
 
     if (!db.questionBank || !db.questionBank[subject]) {
       db.questionBank = db.questionBank || {};
       db.questionBank[subject] = buildSubjectQuestions(subject, 50, 10, 10, 10, "");
-      saveDb();
     }
     const qSet = db.questionBank[subject];
 
@@ -770,6 +874,7 @@
       studentName: stuName,
       paperName: paperName || `${subject} විභාග ප්‍රශ්න පත්‍රය`,
       subject,
+      essayMode: modeVal,
       mcq: qSet.mcq,
       e2: qSet.e2,
       e3: qSet.e3,
@@ -788,11 +893,12 @@
 
     const baseUrl = window.location.href.replace(/admin\.html.*$/i, "index.html").split("?")[0];
     const link = `${baseUrl}?org=${encodeURIComponent(ORG_CODE)}&paper=${encodeURIComponent(code)}`;
+    const modeLabel = modeVal === "MANUAL_PDF" ? "කොළයේ ලියා PDF කරනවා (Manual PDF)" : "එතනම ලියනවා (Online Typing)";
     document.getElementById("generatedLinkBox").innerHTML =
-      `Paper Link (${stuName} - ${subject}): <a href="${link}" target="_blank">${link}</a>`;
+      `Paper Link (${stuName} - ${subject} | ${modeLabel}): <a href="${link}" target="_blank">${link}</a>`;
 
     const phone = normalizeWaPhone(targetWaRaw || db.phoneWa);
-    const msg = `*${db.campusTitle} (${ORG_CODE})*\nආයුබෝවන් *${stuName}*,\nඔබගේ *${subject}* විභාග Paper Link එක:\n${link}`;
+    const msg = `*${db.campusTitle} (${ORG_CODE})*\nආයුබෝවන් *${stuName}*,\nඔබගේ *${subject}* විභාග Paper Link එක (${modeLabel}):\n${link}`;
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
   }
 
@@ -800,7 +906,8 @@
     const stuName = (document.getElementById("genStuName").value || "").trim();
     const paperName = (document.getElementById("genPaperName").value || "විභාග ප්‍රශ්න පත්‍රය").trim();
     const subject = document.getElementById("genSubject").value || "Anatomy";
-    createAndSendPaperLinkFor(stuName, subject, paperName, db.phoneWa);
+    const modeVal = document.getElementById("genEssayMode") ? document.getElementById("genEssayMode").value : (db.essayMode || "ONLINE");
+    createAndSendPaperLinkFor(stuName, subject, paperName, db.phoneWa, modeVal);
   }
 
   function sendUnlockCodeToStudent(code, stuName) {
@@ -810,14 +917,49 @@
     db.adminControls[code] = Object.assign({}, db.adminControls[code] || {}, {
       unlockCode: autoCode,
       isLocked: true,
-      allowUnlock: false
+      allowUnlock: false,
+      reAttemptGrant: false
     });
     saveDb();
     postRemote({ type: "LOCK_STATE", paperCode: code, control: db.adminControls[code] });
 
     const phone = normalizeWaPhone(db.phoneWa);
-    const msg = `*${db.campusTitle} (${ORG_CODE})*\nආයුබෝවන් *${stuName}*,\nඔබගේ Link එක Unlock කිරීමේ අංකය: *${autoCode}*\nමෙම අංකය Link එකේ ටයිප් කර Options දෙකෙන් එකක් තෝරන්න.`;
+    const msg = `*${db.campusTitle} (${ORG_CODE})*\nආයුබෝවන් *${stuName}*,\nඔබගේ Link එක Unlock කිරීමේ අංකය: *${autoCode}*\nමෙම අංකය Link එකේ ඇතුළත් කරන්න.`;
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+    renderAllAdmin();
+  }
+
+  function setStudentLockDecision(code, decision) {
+    db = loadDb();
+    if (!db.adminControls) db.adminControls = {};
+    const existing = db.adminControls[code] || {};
+
+    if (decision === "BLOCK") {
+      db.adminControls[code] = Object.assign({}, existing, {
+        isLocked: true,
+        allowUnlock: false,
+        reAttemptGrant: false
+      });
+    } else if (decision === "UNLOCK_CONTINUE") {
+      db.adminControls[code] = Object.assign({}, existing, {
+        isLocked: false,
+        allowUnlock: true,
+        reAttemptGrant: false,
+        unlockMode: "CONTINUE"
+      });
+    } else if (decision === "UNLOCK_REATTEMPT") {
+      db.adminControls[code] = Object.assign({}, existing, {
+        isLocked: false,
+        allowUnlock: true,
+        reAttemptGrant: true,
+        unlockMode: "REATTEMPT"
+      });
+    }
+
+    saveDb();
+    postRemote({ type: "LOCK_STATE", paperCode: code, control: db.adminControls[code] });
+    renderAllAdmin();
+    alert(`✅ ${code} සඳහා තීරණය (${decision}) save විය!`);
   }
 
   function clearAllApplicants() {
@@ -826,6 +968,66 @@
     db.applicants = [];
     saveDb();
     renderAllAdmin();
+  }
+
+  function deleteSubmissionRecord(idx) {
+    if (!confirm("මෙම Submission record එක මකන්නද?")) return;
+    db = loadDb();
+    (db.submissions || []).splice(idx, 1);
+    saveDb();
+    renderAllAdmin();
+  }
+
+  function openFullAnswerSheet(idx) {
+    db = loadDb();
+    const s = (db.submissions || [])[idx];
+    if (!s) return;
+
+    const paperObj = (db.issuedPapers && s.paperCode && db.issuedPapers[s.paperCode])
+      || (db.questionBank && db.questionBank[s.subject])
+      || { mcq: [], e2: [], e3: [], e5: [] };
+
+    const mcqList = paperObj.mcq || [];
+    const chosenMap = s.mcqAnswers || {};
+
+    const mcqRows = mcqList.map((q, i) => {
+      const picked = chosenMap[q.id];
+      const pickedLabel = picked !== undefined ? `${picked + 1}. ${(q.opts && q.opts[picked]) || ""}` : "පිළිතුරු දී නැත";
+      const ansLabel = q.ans !== undefined ? `${q.ans + 1}. ${(q.opts && q.opts[q.ans]) || ""}` : "-";
+      const isRight = picked !== undefined && picked === q.ans;
+      return `
+        <div style="padding:8px; margin-bottom:6px; border-radius:8px; background:${isRight ? "#ecfdf5" : "#fef2f2"}; border:1px solid #cbd5e1;">
+          <b>${i + 1}. ${q.q}</b><br>
+          <span>ශිෂ්‍යයාගේ පිළිතුර: <b>${pickedLabel}</b></span> |
+          <span>නිවැරදි පිළිතුර: <b>${ansLabel}</b></span>
+        </div>
+      `;
+    }).join("");
+
+    const essaysObj = s.essays || {};
+    const eAll = [...(paperObj.e2 || []), ...(paperObj.e3 || []), ...(paperObj.e5 || [])];
+    const essayRows = eAll.map((eq, i) => {
+      const ansTxt = essaysObj[eq.id] || "(පිළිතුරක් සඳහන් කර නැත)";
+      return `
+        <div style="padding:8px; margin-bottom:6px; border-radius:8px; background:#f8fafc; border:1px solid #cbd5e1;">
+          <b>${i + 1}. ${eq.q}</b>
+          <div style="margin-top:4px; white-space:pre-wrap; color:#0f172a;"><b>පිළිතුර:</b> ${ansTxt}</div>
+        </div>
+      `;
+    }).join("");
+
+    document.getElementById("fullAnswerModalBody").innerHTML = `
+      <p><b>ශිෂ්‍යයා:</b> ${s.studentName || "-"} | <b>විෂය:</b> ${s.subject || "-"} | <b>MCQ Score:</b> <b>${s.score || "0 / 0"}</b> | <b>Status:</b> ${s.status || "-"}</p>
+      <h4>MCQ පිළිතුරු</h4>
+      ${mcqRows || "<p>MCQ දත්ත නැත.</p>"}
+      <h4>Essay පිළිතුරු</h4>
+      ${essayRows || "<p>Essay දත්ත නැත.</p>"}
+    `;
+    document.getElementById("fullAnswerModal").style.display = "flex";
+  }
+
+  function closeAnswerModal() {
+    document.getElementById("fullAnswerModal").style.display = "none";
   }
 
   async function syncFromRemoteAndRender(showNotice = false) {
@@ -909,7 +1111,7 @@
               <th>WhatsApp</th>
               <th>විෂය</th>
               <th>දිනය</th>
-              <th>Paper Link & Lock</th>
+              <th>Paper Link & Lock / Unlock</th>
             </tr>
           </thead>
           <tbody>
@@ -919,6 +1121,8 @@
               const safeWa = (a.whatsapp || "").replace(/'/g, "");
               const paperEntry = Object.values(db.issuedPapers || {}).find(p => p.studentName === a.name);
               const pCode = paperEntry ? paperEntry.paperCode : `STU_${idx + 1}`;
+              const ctrl = (db.adminControls && db.adminControls[pCode]) || {};
+              const statusTxt = ctrl.isLocked && !ctrl.allowUnlock ? "LOCKED" : "UNLOCKED";
               return `
                 <tr>
                   <td>${idx + 1}</td>
@@ -926,13 +1130,15 @@
                   <td>${a.whatsapp || "-"}</td>
                   <td>${a.subject || "-"}</td>
                   <td>${a.applyDate || a.time || "-"}</td>
-                  <td style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <button type="button" class="btn btn-gold" style="margin:0; padding:5px 9px;" onclick="createAndSendPaperLinkFor('${safeName}', '${safeSub}', '${safeSub} විභාග ප්‍රශ්න පත්‍රය', '${safeWa}')">
-                      🔗 Link යවන්න
-                    </button>
-                    <button type="button" class="btn btn-wa" style="margin:0; padding:5px 9px;" onclick="sendUnlockCodeToStudent('${pCode}', '${safeName}')">
-                      📲 Unlock අංකය
-                    </button>
+                  <td>
+                    <div style="margin-bottom:6px;">Code: <b>${pCode}</b> | Code අංකය: <b>${ctrl.unlockCode || "-"}</b> | <span class="badge ${statusTxt === "LOCKED" ? "badge-lock" : "badge-ok"}">${statusTxt}</span></div>
+                    <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                      <button type="button" class="btn btn-gold" style="margin:0; padding:4px 8px;" onclick="createAndSendPaperLinkFor('${safeName}', '${safeSub}', '${safeSub} විභාග ප්‍රශ්න පත්‍රය', '${safeWa}')">🔗 Link</button>
+                      <button type="button" class="btn btn-wa" style="margin:0; padding:4px 8px;" onclick="sendUnlockCodeToStudent('${pCode}', '${safeName}')">📲 Code යවන්න</button>
+                      <button type="button" class="btn btn-red" style="margin:0; padding:4px 8px;" onclick="setStudentLockDecision('${pCode}', 'BLOCK')">🔒 Block</button>
+                      <button type="button" class="btn btn-blue" style="margin:0; padding:4px 8px;" onclick="setStudentLockDecision('${pCode}', 'UNLOCK_CONTINUE')">▶️ Unlock (දිගටම)</button>
+                      <button type="button" class="btn btn-gray" style="margin:0; padding:4px 8px;" onclick="setStudentLockDecision('${pCode}', 'UNLOCK_REATTEMPT')">🔁 Unlock (මුල සිට)</button>
+                    </div>
                   </td>
                 </tr>
               `;
@@ -957,6 +1163,7 @@
               <th>MCQ Score</th>
               <th>Status</th>
               <th>වේලාව</th>
+              <th>ක්‍රියා</th>
             </tr>
           </thead>
           <tbody>
@@ -969,6 +1176,10 @@
                 <td><b>${s.score || "0 / 0"}</b></td>
                 <td><span class="badge ${String(s.status || "").includes("Blocked") ? "badge-lock" : "badge-ok"}">${s.status || "Submitted"}</span></td>
                 <td>${s.time || "-"}</td>
+                <td style="display:flex; gap:5px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-blue" style="margin:0; padding:4px 8px;" onclick="openFullAnswerSheet(${idx})">📄 පූර්ණ පත්‍රය</button>
+                  <button type="button" class="btn btn-red" style="margin:0; padding:4px 8px;" onclick="deleteSubmissionRecord(${idx})">🗑️ Delete</button>
+                </td>
               </tr>
             `).join("")}
           </tbody>
