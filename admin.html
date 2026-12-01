@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Panel</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<title>ITMI CAMPUS - Admin Panel</title>
 <style>
   :root {
     --primary: #0b4628;
@@ -25,352 +24,250 @@
   header h1 { margin: 0; font-size: 1.38rem; color: var(--gold); }
   header p { margin: 4px 0 0; font-size: 0.88rem; color: #e2e8f0; }
 
-  .container { max-width: 1200px; margin: 14px auto; padding: 0 12px; }
-  .menu-grid {
-    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 14px;
+  #adminPinScreen {
+    max-width: 420px; margin: 40px auto; background: #fff;
+    padding: 24px; border-radius: 14px; box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    border-top: 5px solid var(--gold); text-align: center;
   }
-  .menu-btn {
+
+  #adminWorkspace { display: none; max-width: 1220px; margin: 14px auto; padding: 0 12px; }
+  .top-nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 14px; }
+  .nav-btn {
     background: #fff; border: 2px solid var(--primary); color: var(--primary);
-    padding: 8px 13px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 0.88rem;
+    padding: 8px 14px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 0.88rem;
   }
-  .menu-btn.active, .menu-btn:hover { background: var(--primary); color: #fff; }
+  .nav-btn.active, .nav-btn:hover { background: var(--primary); color: #fff; }
 
-  .adm-section { display: none; }
-  .adm-section.active { display: block; }
-
-  .card {
-    background: #fff; border-radius: 14px; padding: 18px;
+  .section-box {
+    display: none; background: #fff; border-radius: 14px; padding: 20px;
     box-shadow: 0 6px 22px rgba(0,0,0,0.12); border-top: 5px solid var(--gold);
-    margin-bottom: 16px;
   }
-  .gen-hero-box {
-    background: #f0fdf4; border: 2px solid #16a34a; border-radius: 12px;
-    padding: 14px; margin-bottom: 16px;
-  }
-  h2, h3, h4, h5 { color: var(--primary); margin-top: 0; }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .section-box.active { display: block; }
+
+  h2 { color: var(--primary); margin-top: 0; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; }
+  h3, h4 { color: var(--secondary); margin-top: 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
 
   label { display: block; font-weight: 600; margin: 8px 0 4px; font-size: 0.88rem; }
   input, select, textarea {
     width: 100%; padding: 9px 11px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.94rem;
   }
   .btn {
-    background: var(--primary); color: #fff; border: none; padding: 8px 14px;
-    border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 6px;
-    display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; text-decoration: none;
+    background: var(--primary); color: #fff; border: none; padding: 9px 15px;
+    border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 8px;
+    display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem;
   }
+  .btn-wa { background: #16a34a; color: #fff; }
   .btn-gold { background: var(--gold); color: #111; }
   .btn-blue { background: var(--secondary); color: #fff; }
-  .btn-wa { background: #16a34a; color: #fff; }
   .btn-red { background: #dc2626; color: #fff; }
-  .btn-gray { background: #64748b; color: #fff; }
 
-  .sub-item {
-    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
-    padding: 10px 12px; margin-bottom: 10px;
+  .card {
+    background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px;
+    padding: 15px; margin-bottom: 14px;
   }
-  .ans-box {
-    background: #ecfdf5; border-left: 3px solid #10b981; padding: 6px 8px;
-    margin-top: 6px; font-size: 0.83rem; color: #065f46; white-space: pre-wrap;
+  .q-item-box {
+    background: #fff; border: 1px solid #cbd5e1; border-radius: 10px;
+    padding: 12px; margin-bottom: 10px;
   }
-  .prof-mini {
-    width: 75px; height: 75px; border-radius: 50%; object-fit: cover;
-    border: 2px solid var(--gold); background: #e2e8f0;
+  .badge {
+    display: inline-block; padding: 3px 9px; border-radius: 999px;
+    font-size: 0.78rem; font-weight: bold;
   }
-  .gallery-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; margin-top: 10px;
-  }
-  .gallery-tile {
-    position: relative; border-radius: 10px; overflow: hidden; border: 2px solid var(--gold); height: 140px;
-  }
-  .gallery-tile img { width: 100%; height: 100%; object-fit: cover; }
+  .badge-lock { background: #fee2e2; color: #991b1b; }
+  .badge-ok { background: #dcfce7; color: #166534; }
 
-  #printableExamPaper {
-    display: none; background: #fff; border: 2px solid #0f172a;
-    border-radius: 10px; padding: 18px; margin-top: 14px; line-height: 1.45; font-size: 0.88rem;
-  }
-  .paper-q-block { margin-bottom: 8px; page-break-inside: avoid; }
-  .paper-mcq-opts { margin: 3px 0 0 20px; padding: 0; list-style-type: decimal; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #0b4628; color: #fff; }
 
   footer {
     position: fixed; bottom: 0; left: 0; right: 0; background: #062817;
     color: var(--gold); text-align: center; padding: 8px; font-size: 0.85rem;
     border-top: 2px solid var(--gold); z-index: 100;
   }
-
-  @page { size: A4; margin: 12mm; }
-  @media print {
-    header, .menu-grid, .no-print, footer { display: none !important; }
-    .adm-section:not(.active) { display: none !important; }
-    .card { box-shadow: none; border: none; padding: 0; }
-    body { background: #fff; margin: 0; padding: 0; }
-    #printableExamPaper { display: block !important; border: none !important; padding: 0 !important; margin: 0 !important; font-size: 0.8rem; }
-  }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>⚙️ ADMIN PANEL (<span id="hdrOrgBadge">ITMI</span>)</h1>
-  <p>Admin: <b>M.A. Suranga</b> | <b>0784693750</b> | PIN: <b>1234</b> | <a href="index.html" id="hdrStuLink" style="color:#fde047;">index.html</a></p>
+  <h1 id="hdrTitle">ITMI CAMPUS - ADMIN PANEL</h1>
+  <p id="hdrSub">Administrator Control Center | Multi-Institute Management</p>
 </header>
 
-<div id="pinGate" class="container">
-  <div class="card" style="max-width:420px; margin:40px auto; text-align:center;">
-    <h3>🔐 Admin PIN ඇතුළත් කරන්න</h3>
-    <input type="password" id="pinInput" placeholder="1234" style="text-align:center;">
-    <button class="btn btn-gold" style="width:100%; justify-content:center;" onclick="checkPin()">🔓 ඇතුළු වන්න</button>
-  </div>
+<div id="adminPinScreen">
+  <h2 style="border:none; text-align:center;">🔐 Admin Login</h2>
+  <p style="font-size:0.88rem; color:#475569;">ආයතන කේතය: <b id="loginOrgBadge">ITMI</b></p>
+  <label>Admin PIN:</label>
+  <input type="password" id="adminPinInput" inputmode="numeric" placeholder="PIN (Default: 1234)">
+  <button type="button" class="btn" style="width:100%; justify-content:center;" onclick="unlockAdmin()">🔓 ඇතුළු වන්න</button>
 </div>
 
-<div id="adminMain" class="container" style="display:none;">
-
-  <div class="menu-grid no-print">
-    <button class="menu-btn active" onclick="openAdmSec('adm-sec-profile', this)">🏛️ Profile & Link Generator</button>
-    <button class="menu-btn" onclick="openAdmSec('adm-sec-questions', this)">📚 විෂයයන් & PDF Auto Gen</button>
-    <button class="menu-btn" onclick="openAdmSec('adm-sec-paper', this)">📝 Question Paper PDF & Mode</button>
-    <button class="menu-btn" onclick="openAdmSec('adm-sec-students', this)">👥 ළමයි & Lock Codes</button>
-    <button class="menu-btn" onclick="openAdmSec('adm-sec-gallery', this)">🖼️ Gallery</button>
-    <button class="menu-btn" onclick="openAdmSec('adm-sec-results', this)">📊 Results</button>
+<div id="adminWorkspace">
+  <div class="top-nav">
+    <button type="button" class="nav-btn active" id="tab-profile" onclick="switchAdminTab('adm-profile', this)">🏛️ Profile & Link Generator</button>
+    <button type="button" class="nav-btn" id="tab-subjects" onclick="switchAdminTab('adm-subjects', this)">📚 විෂයයන්, MCQ & Essay</button>
+    <button type="button" class="nav-btn" id="tab-students" onclick="switchAdminTab('adm-students', this)">👥 ළමයි & Lock Codes</button>
+    <button type="button" class="nav-btn" id="tab-results" onclick="switchAdminTab('adm-results', this)">📊 Results</button>
   </div>
 
-  <div id="adm-sec-profile" class="adm-section active">
+  <div id="adm-profile" class="section-box active">
+    <h2>🏛️ Profile & Link Generator</h2>
     <div class="card">
-      <div class="gen-hero-box">
-        <h3 style="margin-top:0; color:#065f46;">🔗 ආයතනයේ නම දුන්නහම Link Generate කිරීම</h3>
-        <label>ආයතනයේ නම ඇතුළත් කරන්න:</label>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input type="text" id="genOrgNameInput" placeholder="උදා: Nethma Academy හෝ Rathnapura Campus" style="flex:1; min-width:220px;">
-          <button type="button" class="btn btn-wa" style="margin:0;" onclick="generateInstituteLinks()">⚡ Link Generate කරන්න</button>
-        </div>
-        <div id="generatedLinksOutput" style="display:none; margin-top:12px; background:#fff; padding:12px; border-radius:8px; border:1px solid #86efac;">
-          <label style="margin-top:0;">Student Link:</label>
-          <input type="text" id="outStudentLink" readonly>
-          <label>Admin Link:</label>
-          <input type="text" id="outAdminLink" readonly>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-            <button type="button" class="btn btn-blue" onclick="copyGeneratedLink('outStudentLink')">📋 Copy Student Link</button>
-            <button type="button" class="btn btn-gold" onclick="copyGeneratedLink('outAdminLink')">📋 Copy Admin Link</button>
-            <button type="button" class="btn btn-wa" onclick="openGeneratedOrgAdmin()">🚀 අලුත් ආයතන Admin Open කරන්න</button>
-          </div>
-        </div>
-      </div>
-
-      <h3>🏛️ Profile, ආයතන විස්තර & Google Drive Sync</h3>
-      <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
-        <img id="admProfPreview" class="prof-mini" src="https://via.placeholder.com/150?text=ORG" alt="Profile">
-        <label class="btn btn-blue" style="margin:0; cursor:pointer;">
-          📷 Profile Photo මාරු කරන්න
-          <input type="file" accept="image/*" style="display:none;" onchange="updateAdmProfPhoto(event)">
-        </label>
-        <span id="profPhotoStatus" style="font-size:0.84rem; color:#059669; font-weight:bold;"></span>
-      </div>
-
       <div class="grid-2">
         <div>
-          <label>නම (Profile Name):</label>
-          <input type="text" id="admProfName">
-          <label>තනතුර (Role / Title):</label>
-          <input type="text" id="admProfRole">
-          <label>විස්තර (Bio):</label>
-          <textarea id="admProfBio" rows="2"></textarea>
+          <label>Campus / Institute Title:</label>
+          <input type="text" id="cfgCampusTitle">
         </div>
         <div>
-          <label>ආයතනයේ නම:</label>
-          <input type="text" id="admCampusTitle">
-          <label>ආයතන විස්තර:</label>
-          <textarea id="admCampusAbout" rows="2"></textarea>
-          <label>Phone / WhatsApp Number:</label>
-          <input type="text" id="admPhoneWa">
+          <label>Admin WhatsApp Number:</label>
+          <input type="text" id="cfgPhoneWa">
+        </div>
+      </div>
+      <div class="grid-3">
+        <div>
+          <label>Profile Name:</label>
+          <input type="text" id="cfgProfileName">
+        </div>
+        <div>
+          <label>Profile Role:</label>
+          <input type="text" id="cfgProfileRole">
+        </div>
+        <div>
           <label>Admin PIN:</label>
-          <input type="text" id="admPin">
+          <input type="text" id="cfgUnlockPin">
         </div>
       </div>
+      <label>Profile Bio:</label>
+      <input type="text" id="cfgProfileBio">
+      <label>Campus About Details:</label>
+      <textarea rows="2" id="cfgCampusAbout"></textarea>
+      <label>Google Apps Script Web App URL (/exec):</label>
+      <input type="text" id="cfgDriveUrl">
+      <button type="button" class="btn btn-wa" onclick="saveAdminConfig()">💾 Save Profile & Settings</button>
+      <button type="button" class="btn btn-blue" onclick="syncFromRemoteAndRender(true)">🔄 Sync & Refresh</button>
+    </div>
 
-      <label>Google Drive / Apps Script Web App URL:</label>
-      <input type="text" id="admDriveUrl">
-
-      <button class="btn btn-gold" onclick="saveProfileAll()">💾 Save Profile & Settings</button>
+    <div class="card">
+      <h3 style="margin-top:0; color:var(--primary);">🔗 Student Portal & Paper Link Generator</h3>
+      <div class="grid-3">
+        <div>
+          <label>ශිෂ්‍යයාගේ නම (Student Name):</label>
+          <input type="text" id="genStuName" placeholder="ශිෂ්‍යයාගේ නම ඇතුළත් කරන්න">
+        </div>
+        <div>
+          <label>විභාග පත්‍රයේ නම (Paper Name):</label>
+          <input type="text" id="genPaperName" value="Anatomy විභාග ප්‍රශ්න පත්‍රය">
+        </div>
+        <div>
+          <label>විෂය (Subject):</label>
+          <select id="genSubject" onchange="syncSubjectSelectors(this.value)"></select>
+        </div>
+      </div>
+      <button type="button" class="btn btn-gold" onclick="generateStudentPaperLink()">✨ Paper Link එක සාදා WhatsApp යවන්න</button>
+      <div id="generatedLinkBox" style="margin-top:10px; font-weight:bold; color:#065f46; word-break:break-all;"></div>
     </div>
   </div>
 
-  <div id="adm-sec-questions" class="adm-section">
+  <div id="adm-subjects" class="section-box">
+    <h2>📚 විෂයයන්, MCQ (50) & Essay ප්‍රශ්න (2, 3, 5 ලකුණු)</h2>
+
     <div class="card">
-      <h3>📚 විෂයයන්, PDF Auto Generator & ප්‍රශ්න (Add / Edit / Delete)</h3>
+      <label>අලුත් විෂයක් (Subject) එක් කරන්න:</label>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input type="text" id="newSubjectInput" placeholder="උදා: Physiology" style="flex:1; min-width:200px;">
+        <button type="button" class="btn btn-wa" style="margin:0;" onclick="addSubjectItem()">➕ Add Subject</button>
+      </div>
+      <div id="subjectsListView" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0; color:var(--primary);">📄 PDF / Notes Upload -> Auto Generate MCQ + 2, 3, 5 Marks Essay</h3>
       <div class="grid-2">
         <div>
-          <label>නව විෂයක් (Subject) එකතු කරන්න:</label>
-          <div style="display:flex; gap:8px;">
-            <input type="text" id="newSubInput" placeholder="නව විෂය නම (උදා: Sports)">
-            <button type="button" class="btn" style="margin:0;" onclick="addSubject()">Add</button>
-          </div>
-          <label>විෂය තෝරන්න:</label>
-          <select id="admSubSelect" onchange="refreshQuestionsPanel()"></select>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-            <button type="button" class="btn btn-blue" onclick="switchQPanel('INCLUDED')">📋 ඇතුළත් කළ ප්‍රශ්න</button>
-            <button type="button" class="btn btn-gold" onclick="switchQPanel('ADD_NEW')">➕ නව ප්‍රශ්න ඇතුළත් කිරීම</button>
-          </div>
+          <label>විෂය (Target Subject) තෝරන්න:</label>
+          <select id="bankSubjectSelect" onchange="syncSubjectSelectors(this.value)"></select>
         </div>
-
-        <div style="background:#eff6ff; padding:12px; border-radius:10px; border:1px solid #bfdbfe;">
-          <label style="margin-top:0;">📄 තෝරන විෂයට PDF Upload කර Auto ප්‍රශ්න:</label>
-          <input type="file" accept="application/pdf" id="pdfFileInput">
-          <div class="grid-4" style="gap:6px; margin-top:6px;">
-            <div>
-              <label>MCQ ගණන (Max 500):</label>
-              <input type="number" id="pdfMcqCount" value="50" min="0" max="500">
-            </div>
-            <div>
-              <label>2 Marks Essay:</label>
-              <input type="number" id="pdfE2Count" value="10" min="0" max="100">
-            </div>
-            <div>
-              <label>3 Marks Essay:</label>
-              <input type="number" id="pdfE3Count" value="10" min="0" max="100">
-            </div>
-            <div>
-              <label>5 Marks Essay:</label>
-              <input type="number" id="pdfE5Count" value="10" min="0" max="100">
-            </div>
-          </div>
-          <button type="button" class="btn btn-blue" onclick="autoGenFromPdfForSubject()">⚡ මෙම විෂය ඇතුළත Auto ප්‍රශ්න සාදන්න</button>
-          <div id="pdfStatusMsg" style="font-size:0.84rem; color:#1e3a8a; margin-top:6px;"></div>
+        <div>
+          <label>PDF / Text File තෝරන්න:</label>
+          <input type="file" id="pdfOrTextFileInput" accept=".pdf,.txt,.csv,.md" onchange="handlePdfOrTextUpload(this)">
         </div>
       </div>
 
-      <div id="pdfAutoReviewBox" class="sub-item" style="display:none; margin-top:12px; background:#f0f9ff; border-color:#7dd3fc;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <h4 style="margin:0;">🔎 Auto හැදුණු PDF ප්‍රශ්න Check & Delete (<span id="pdfReviewSubName">-</span>)</h4>
-          <button type="button" class="btn btn-red" style="margin:0; padding:4px 10px;" onclick="clearAutoPdfBatch()">🗑️ මේ Batch එක Delete කරන්න</button>
+      <div class="grid-4" style="margin-top:8px;">
+        <div>
+          <label>MCQ ප්‍රශ්න ගණන:</label>
+          <input type="number" id="customMcqCount" value="50" min="1" max="200">
         </div>
-        <div id="pdfAutoReviewList" style="margin-top:8px;"></div>
-      </div>
-
-      <div id="panelAddQ" class="sub-item" style="display:none; margin-top:12px; background:#fffbeb;">
-        <h4>➕/✏️ ප්‍රශ්නය ඇතුළත් කිරීම / Edit (<span id="lblAddSub">Anatomy</span>)</h4>
-        <input type="hidden" id="editingQId">
-        <label>වර්ගය:</label>
-        <select id="qTypeSel" onchange="toggleQForm()">
-          <option value="MCQ">MCQ</option>
-          <option value="ESSAY2">2 Marks Essay</option>
-          <option value="ESSAY3">3 Marks Essay</option>
-          <option value="ESSAY5">5 Marks Essay</option>
-        </select>
-        <label>ප්‍රශ්නය:</label>
-        <input type="text" id="qTextInp" placeholder="ප්‍රශ්නය ලියන්න...">
-        <div id="mcqInputsDiv">
-          <div class="grid-2" style="gap:6px; margin-top:6px;">
-            <input type="text" id="o0" placeholder="Option 1">
-            <input type="text" id="o1" placeholder="Option 2">
-            <input type="text" id="o2" placeholder="Option 3">
-            <input type="text" id="o3" placeholder="Option 4">
-          </div>
-          <label>හරි පිළිතුර:</label>
-          <select id="rightIdxSel">
-            <option value="0">1</option>
-            <option value="1">2</option>
-            <option value="2">3</option>
-            <option value="3">4</option>
-          </select>
+        <div>
+          <label>ලකුණු 2 Essay ගණන:</label>
+          <input type="number" id="customE2Count" value="10" min="0" max="50">
         </div>
-        <div id="essayAnsDiv" style="display:none;">
-          <label>පිළිතුර:</label>
-          <textarea id="essayAnsInp" rows="2" placeholder="පිළිතුර ලියන්න..."></textarea>
+        <div>
+          <label>ලකුණු 3 Essay ගණන:</label>
+          <input type="number" id="customE3Count" value="10" min="0" max="50">
         </div>
-        <button type="button" class="btn" onclick="saveNewQ()">💾 ප්‍රශ්නය Save කරන්න</button>
-        <button type="button" class="btn btn-gray" onclick="resetQForm()">Clear</button>
-      </div>
-
-      <div id="panelListQ" style="margin-top:12px;">
-        <h4>📋 ඇතුළත් කළ ප්‍රශ්න & පිළිතුරු — විෂය: <span id="lblListSub">Anatomy</span></h4>
-        <div class="grid-2">
-          <div>
-            <h5>MCQ ප්‍රශ්න (<span id="cntMcq">0</span>)</h5>
-            <div id="listMcqBox"></div>
-          </div>
-          <div>
-            <h5>රචනා / Essay ප්‍රශ්න (2, 3, 5 Marks) (<span id="cntEssay">0</span>)</h5>
-            <div id="listEssayBox"></div>
-          </div>
+        <div>
+          <label>ලකුණු 5 Essay ගණන:</label>
+          <input type="number" id="customE5Count" value="10" min="0" max="50">
         </div>
       </div>
-    </div>
-  </div>
 
-  <div id="adm-sec-paper" class="adm-section">
-    <div class="card no-print">
-      <h3>⏱️ Timers, Mode & Single A4 Question Paper PDF (Answers නැතුව)</h3>
-      <div class="grid-2">
+      <label>PDF / Notes පෙළ (Auto කියවන ලද පෙළ හෝ මෙහි Paste කරන්න):</label>
+      <textarea id="sourceNotesText" rows="4" placeholder="PDF file එකක් select කළාම text මෙතනට එනවා — නැත්නම් Anatomy / විෂය notes මෙහි paste කර 'Auto Generate' ඔබන්න..."></textarea>
+
+      <div class="grid-2" style="margin-top:8px;">
         <div>
           <label>MCQ කාලය (විනාඩි):</label>
-          <input type="number" id="inpMcqMins" value="10" min="1" max="300">
+          <input type="number" id="cfgMcqMins" min="1" max="180">
         </div>
         <div>
           <label>Essay කාලය (විනාඩි):</label>
-          <input type="number" id="inpEssayMins" value="20" min="1" max="300">
+          <input type="number" id="cfgEssayMins" min="1" max="240">
         </div>
       </div>
 
-      <div style="margin-top:10px;">
-        <label>යවන ආකාරය තෝරන්න:</label>
-        <button type="button" class="btn btn-blue" id="bModeOnline" onclick="pickMode('ONLINE')">🌐 Online Link</button>
-        <button type="button" class="btn btn-gray" id="bModeManual" onclick="pickMode('MANUAL_PDF')">🖨️ Print PDF</button>
-        <button type="button" class="btn btn-gray" id="bModeVideo" onclick="pickMode('VIDEO_SUBMISSION')">🎥 Video Submission</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button type="button" class="btn btn-blue" onclick="autoGenerateFromSourceOrAnatomy()">⚡ Auto Generate MCQ + 2, 3, 5 Essay</button>
+        <button type="button" class="btn btn-wa" onclick="saveEditedQuestionBank()">💾 වෙනස්කම් Save කරන්න</button>
       </div>
-
-      <div class="grid-4" style="margin-top:12px;">
-        <div><label>2 Marks Essay:</label><input type="number" id="pE2" value="10" min="0" max="100"></div>
-        <div><label>3 Marks Essay:</label><input type="number" id="pE3" value="10" min="0" max="100"></div>
-        <div><label>5 Marks Essay:</label><input type="number" id="pE5" value="10" min="0" max="100"></div>
-        <div><label>MCQ ගණන (Max 500):</label><input type="number" id="pMcq" value="10" min="0" max="500"></div>
-      </div>
-      <p id="marksInfoLine" style="font-weight:bold; color:var(--primary);"></p>
-
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-gold" onclick="saveExamRules()">💾 Save Rules</button>
-        <button type="button" class="btn btn-blue" onclick="previewPaperBeforeLink()">🔍 Question Paper Preview (Answers නැතුව)</button>
-        <button type="button" class="btn btn-wa" onclick="downloadQuestionPaperPdf()">📄 Question Paper PDF Download (Single A4)</button>
-      </div>
+      <p id="qBankStatusText" style="margin-top:8px; font-weight:bold; color:#155e9c;"></p>
     </div>
 
-    <div id="printableExamPaper"></div>
-  </div>
-
-  <div id="adm-sec-students" class="adm-section">
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h3 style="margin:0;">👥 Register වූ ළමයි, දින, Delete & Lock Codes</h3>
-        <button type="button" class="btn btn-blue" style="margin:0;" onclick="syncFromRemoteAndRender()">🔄 Sync & Refresh</button>
-      </div>
-      <div id="applicantsListBox" style="margin-top:10px;"></div>
+      <h3 style="margin-top:0; color:var(--primary);">📝 MCQ ප්‍රශ්න</h3>
+      <div id="mcqEditorList"></div>
     </div>
-  </div>
 
-  <div id="adm-sec-gallery" class="adm-section">
     <div class="card">
-      <h3>🖼️ Gallery Photos Add / Delete</h3>
-      <input type="file" accept="image/*" multiple onchange="uploadGallery(event)">
-      <div id="admGalleryGrid" class="gallery-grid"></div>
+      <h3 style="margin-top:0; color:var(--primary);">✍️ Essay ප්‍රශ්න (ලකුණු 2, ලකුණු 3, ලකුණු 5)</h3>
+      <div id="essayEditorList"></div>
     </div>
   </div>
 
-  <div id="adm-sec-results" class="adm-section">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h3 style="margin:0;">📊 ප්‍රතිඵල & උත්තර පත්තර (Admin ට පමණයි)</h3>
-        <button type="button" class="btn btn-blue" style="margin:0;" onclick="syncFromRemoteAndRender()">🔄 Refresh Results</button>
-      </div>
-      <div id="resultsListBox" style="margin-top:10px;"></div>
+  <div id="adm-students" class="section-box">
+    <h2>👥 Register වූ ළමයි & Lock Codes</h2>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+      <button type="button" class="btn btn-blue" style="margin:0;" onclick="syncFromRemoteAndRender(true)">🔄 Sync & Refresh</button>
+      <button type="button" class="btn btn-red" style="margin:0;" onclick="clearAllApplicants()">🗑️ Clear All</button>
     </div>
+    <div id="applicantsTableWrap"></div>
   </div>
 
+  <div id="adm-results" class="section-box">
+    <h2>📊 Results & Submissions</h2>
+    <button type="button" class="btn btn-blue" onclick="syncFromRemoteAndRender(true)">🔄 Sync & Refresh</button>
+    <div id="resultsTableWrap"></div>
+  </div>
 </div>
 
 <footer>
   Created by <b>M.A. Suranga</b> | 0784693750
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
   const DEFAULT_DRIVE_URL = "https://script.google.com/macros/s/AKfycbwRphHTxZvt1w9NpKDXN_hPU7BAYMFA-1N2JaQde32eZJyjae8ZjfLvJzvsoDgtwVb9/exec";
 
@@ -383,199 +280,175 @@
   const ORG_CODE = getOrgCode();
   const STORAGE_KEY = `itmi_shared_db_v6_${ORG_CODE}`;
 
-  function buildSubjectQuestionPack(subjectName) {
-    const out = [];
-    const cleanSub = (subjectName || "Subject").trim();
-    const isMassage = /massage|therapy|ceylon|oil|acupressure/i.test(cleanSub);
-    const isSports = /sport|fitness|athletic|training|cardio|endurance|gym/i.test(cleanSub);
+  const ANATOMY_MCQ_50_SI = [
+    { q: "සමේ (Skin) පිටතින්ම පිහිටි ආරක්ෂක ස්තරය කුමක්ද?", opts: ["Epidermis (අපිචර්මය)", "Dermis (චර්මය)", "Hypodermis (අධිචර්මය)", "Subcutaneous fascia"], ans: 0 },
+    { q: "මානව කශේරුකාවේ (Vertebral column) සාමාන්‍යයෙන් ග්‍රීවා කශේරුකා (Cervical vertebrae) කීයක් තිබේද?", opts: ["5 ක්", "7 ක්", "12 ක්", "4 ක්"], ans: 1 },
+    { q: "උරහිස් සන්ධිය (Shoulder joint) වැනි වැඩිම චලන පරාසයක් ඇති සන්ධි වර්ගය කුමක්ද?", opts: ["තන්තුමය සන්ධි", "කාටිලේජ සන්ධි", "Ball-and-socket synovial joint", "Suture joint"], ans: 2 },
+    { q: "සැකිලි මාංශ පේශි තන්තුවක (Skeletal muscle fiber) ක්‍රියාකාරී සංකෝචන ඒකකය කුමක්ද?", opts: ["Osteon", "Sarcomere (සාර්කොමියරය)", "Axon", "Nephron"], ans: 1 },
+    { q: "උඩු අත් පා වලට (Upper limb) ස්නායු සපයන ස්නායු පොකුර (Nerve plexus) කුමක්ද?", opts: ["Lumbar plexus", "Sacral plexus", "Brachial plexus", "Cervical plexus"], ans: 2 },
+    { q: "වම් කෝෂිකාවෙන් (Left ventricle) මුළු ශරීරයටම ඔක්සිජන් සහිත රුධිරය ගෙන යන ප්‍රධාන ධමනිය කුමක්ද?", opts: ["Pulmonary artery", "Aorta (මහා ධමනිය)", "Superior vena cava", "Coronary sinus"], ans: 1 },
+    { q: "වසා පද්ධතියේ (Lymphatic system) ප්‍රධාන කාර්යය කුමක්ද?", opts: ["හෝමෝන පමණක් ශ්‍රාවය කිරීම", "තන්තුමය තරල සමතුලිතතාව, මේද අවශෝෂණය සහ ප්‍රතිශක්තිය", "ඛනිජ ගබඩා කිරීම පමණක්", "රුධිරයේ ඔක්සිජන් ගෙනයාම පමණක්"], ans: 1 },
+    { q: "මාංශ පේශි කාණ්ඩ සහ අවයව වටා පිහිටා ඒවා වෙන් කරන සම්බන්ධක පටක ව්‍යුහය කුමක්ද?", opts: ["Fascia (ෆැසියාව)", "Periosteum", "Cartilage", "Tendon sheath"], ans: 0 },
+    { q: "ස්වයංසාධක ස්නායු පද්ධතියේ 'විවේකය සහ ජීර්ණය' (Rest & Digest) පාලනය කරන කොටස කුමක්ද?", opts: ["Sympathetic nervous system", "Parasympathetic nervous system", "Somatic motor system", "Enteric reflex"], ans: 1 },
+    { q: "සාමාන්‍ය ආශ්වාසයේදී (Quiet inspiration) ප්‍රධාන කාර්යභාරයක් ඉටු කරන මාංශ පේශිය කුමක්ද?", opts: ["Rectus abdominis", "Diaphragm (ප්‍රාචීරය)", "Quadratus lumborum", "Pectoralis minor"], ans: 1 },
+    { q: "හිස් කබලේ (Skull) පසුපස සහ පාදම සෑදීමට උපකාරී වන අස්ථිය කුමක්ද?", opts: ["Frontal bone", "Parietal bone", "Occipital bone", "Zygomatic bone"], ans: 2 },
+    { q: "සැකිලි මාංශ පේශියක් අස්ථියකට සම්බන්ධ කරන ශක්තිමත් සම්බන්ධක පටකය හැඳින්වෙන්නේ කුමන නමකින්ද?", opts: ["Ligament", "Tendon (කණ්ඩරාව)", "Bursa", "Meniscus"], ans: 1 },
+    { q: "සන්ධියක් හරහා අස්ථියක් තවත් අස්ථියකට සම්බන්ධ කරන පටකය කුමක්ද?", opts: ["Tendon", "Ligament (ස්නායු බන්ධනය)", "Aponeurosis", "Endomysium"], ans: 1 },
+    { q: "ශරීරය වම් සහ දකුණු කොටස් දෙකකට බෙදන තලය (Plane) කුමක්ද?", opts: ["Coronal plane", "Transverse plane", "Sagittal plane", "Oblique plane"], ans: 2 },
+    { q: "දණහිස් සන්ධිය (Knee joint) දිගහැරීම (Extension) සිදු කරන ප්‍රධාන මාංශ පේශි කාණ්ඩය කුමක්ද?", opts: ["Hamstrings", "Quadriceps femoris", "Adductors", "Gastrocnemius"], ans: 1 },
+    { q: "දණහිස් සන්ධිය නැමීම (Flexion) සිදු කරන ප්‍රධාන මාංශ පේශි කාණ්ඩය කුමක්ද?", opts: ["Quadriceps femoris", "Hamstrings", "Tibialis anterior", "Gluteus maximus"], ans: 1 },
+    { q: "තට්ටම් ප්‍රදේශයේ විශාලතම මාංශ පේශිය සහ උකුල් සන්ධිය දිගහැරීමට උදව් වන මාංශ පේශිය කුමක්ද?", opts: ["Gluteus medius", "Gluteus maximus", "Piriformis", "Iliopsoas"], ans: 1 },
+    { q: "උකුල් සන්ධිය නැමීමට (Hip flexion) ප්‍රධාන වශයෙන් උපකාරී වන මාංශ පේශිය කුමක්ද?", opts: ["Iliopsoas", "Gluteus minimus", "Soleus", "Rhomboid major"], ans: 0 },
+    { q: "යටි අත් පා වලට (Lower limb) සපයන විශාලතම ස්නායුව කුමක්ද?", opts: ["Femoral nerve", "Sciatic nerve", "Obturator nerve", "Radial nerve"], ans: 1 },
+    { q: "සන්ධි අසල කණ්ඩරා සහ අස්ථි අතර ඝර්ෂණය අඩු කරන තරල මල්ල කුමක්ද?", opts: ["Bursa", "Fontanelle", "Lamella", "Canaliculus"], ans: 0 },
+    { q: "මානව කශේරුකාවේ උරස් කශේරුකා (Thoracic vertebrae) කීයක් තිබේද?", opts: ["7 ක්", "12 ක්", "5 ක්", "3 ක්"], ans: 1 },
+    { q: "මානව කශේරුකාවේ කටී කශේරුකා (Lumbar vertebrae) සාමාන්‍යයෙන් කීයක් තිබේද?", opts: ["5 ක්", "7 ක්", "12 ක්", "8 ක්"], ans: 0 },
+    { q: "මිනිස් ශරීරයේ දිගම සහ ශක්තිමත්ම අස්ථිය කුමක්ද?", opts: ["Tibia", "Fibula", "Femur (කලවා අස්ථිය)", "Humerus"], ans: 2 },
+    { q: "සාමාන්‍ය ව්‍යුහ විද්‍යාත්මක පිහිටීමේදී (Anatomical position) අතේ මහපටැඟිල්ල පැත්තේ ඇති අස්ථිය කුමක්ද?", opts: ["Ulna", "Radius", "Scaphoid", "Clavicle"], ans: 1 },
+    { q: "අතේ සුළැඟිල්ල පැත්තේ (Medial side of forearm) පිහිටි අස්ථිය කුමක්ද?", opts: ["Radius", "Ulna", "Acromion", "Patella"], ans: 1 },
+    { q: "උරහිස් සන්ධියේදී අත පැත්තට එසවීම (Abduction) ආරම්භ කරන Rotator cuff මාංශ පේශිය කුමක්ද?", opts: ["Supraspinatus", "Subscapularis", "Teres major", "Latissimus dorsi"], ans: 0 },
+    { q: "Rotator cuff මාංශ පේශි සමූහයට (SITS) අයත් මාංශ පේශි කවරේද?", opts: ["Supraspinatus, Infraspinatus, Teres minor, Subscapularis", "Serratus, Iliacus, Tibialis, Sartorius", "Sternocleidomastoid, Iliocostalis, Trapezius, Scalenes", "Soleus, Iliopsoas, Teres major, Serratus"], ans: 0 },
+    { q: "Scapula (උරපතු අස්ථිය) පහළට සහ ඉදිරියට ඇදීමට උපකාරී වන මාංශ පේශිය කුමක්ද?", opts: ["Pectoralis minor", "Levator scapulae", "Rhomboid minor", "Trapezius upper fibers"], ans: 0 },
+    { q: "Scapula අස්ථිය පපු බිත්තියට තදින් රඳවා තබා ගැනීමට උදව් වන මාංශ පේශිය කුමක්ද?", opts: ["Serratus anterior", "Pectoralis major", "Deltoid", "Brachialis"], ans: 0 },
+    { q: "වැලමිට සන්ධිය නැමීමේ (Elbow flexion) ප්‍රධාන මාංශ පේශිය කුමක්ද?", opts: ["Triceps brachii", "Brachialis", "Anconeus", "Pronator teres"], ans: 1 },
+    { q: "වැලමිට සන්ධිය දිගහැරීම (Elbow extension) සිදු කරන මාංශ පේශිය කුමක්ද?", opts: ["Biceps brachii", "Triceps brachii", "Brachioradialis", "Flexor carpi radialis"], ans: 1 },
+    { q: "දණහිස් සන්ධියේ කම්පන අවශෝෂණය කර සන්ධි පෘෂ්ඨය ගැඹුරු කරන කාටිලේජ ව්‍යුහය කුමක්ද?", opts: ["Menisci (මෙනිස්කස්)", "Patellar tendon", "Coronary ligament", "Labrum"], ans: 0 },
+    { q: "Femur අස්ථියට සාපේක්ෂව Tibia අස්ථිය ඉදිරියට ලිස්සා යාම වළක්වන බන්ධනය කුමක්ද?", opts: ["Anterior cruciate ligament (ACL)", "Posterior cruciate ligament (PCL)", "Medial collateral ligament (MCL)", "Lateral collateral ligament (LCL)"], ans: 0 },
+    { q: "Gastrocnemius සහ Soleus මාංශ පේශි වලින් විලුඹ අස්ථියට (Calcaneus) සම්බන්ධ වන විශාල කණ්ඩරාව කුමක්ද?", opts: ["Patellar ligament", "Calcaneal (Achilles) tendon", "Plantar aponeurosis", "Iliotibial band"], ans: 1 },
+    { q: "පතුල ඇතුළු පැත්තට හරවා ගැනීමේ චලනය හැඳින්වෙන්නේ කුමන නමකින්ද?", opts: ["Eversion", "Inversion", "Dorsiflexion", "Circumduction"], ans: 1 },
+    { q: "පාදයේ ඉහළ පෘෂ්ඨය කෙණ්ඩා අස්ථිය දෙසට ඔසවා ගැනීමේ චලනය කුමක්ද?", opts: ["Plantarflexion", "Dorsiflexion", "Abduction", "Adduction"], ans: 1 },
+    { q: "Epidermis ස්තරයේ නව සෛල බෙදී හැදෙන ස්තරය කුමක්ද?", opts: ["Stratum corneum", "Stratum basale", "Stratum lucidum", "Stratum granulosum"], ans: 1 },
+    { q: "පාරජම්බුල කිරණ (UV) වලින් සම ආරක්ෂා කරන වර්ණකය කුමක්ද?", opts: ["Keratin", "Melanin (මෙලනින්)", "Collagen", "Elastin"], ans: 1 },
+    { q: "සමේ චර්ම ස්තරයට (Dermis) ශක්තිය ලබා දෙන ප්‍රෝටීනය කුමක්ද?", opts: ["Collagen (කොලජන්)", "Myoglobin", "Fibrinogen", "Hemoglobin"], ans: 0 },
+    { q: "ශරීර උෂ්ණත්වය පාලනය කිරීම සඳහා මුළු ශරීරය පුරාම පිහිටි ස්වේද ග්‍රන්ථි වර්ගය කුමක්ද?", opts: ["Eccrine sweat glands", "Apocrine sweat glands", "Sebaceous glands", "Ceruminous glands"], ans: 0 },
+    { q: "සම සහ කෙස් මෘදු කරන තෙල්මය ද්‍රව්‍ය (Sebum) ශ්‍රාවය කරන ග්‍රන්ථි කුමන නමකින් හැඳින්වේද?", opts: ["Sebaceous glands", "Eccrine glands", "Lacrimal glands", "Parotid glands"], ans: 0 },
+    { q: "හෘදයේ කුමන කුටීරයෙන් ඔක්සිජන් සහිත රුධිරය Aorta වෙත පොම්ප කරයිද?", opts: ["Right atrium", "Right ventricle", "Left atrium", "Left ventricle (වම් කෝෂිකාව)"], ans: 3 },
+    { q: "ශරීරයෙන් ඔක්සිජන් අඩු රුධිරය හෘදයට ලබා ගන්නා ප්‍රධාන කුටීරය කුමක්ද?", opts: ["Right atrium (දකුණු කර්ණිකාව)", "Left ventricle", "Left atrium", "Aortic arch"], ans: 0 },
+    { q: "ශරීරයේ සිට නැවත හෘදය දෙසට රුධිරය රැගෙන යන රුධිර වාහිනී කවරේද?", opts: ["Arteries", "Arterioles", "Veins (ශිරා)", "Capillaries"], ans: 2 },
+    { q: "රුධිරය සහ පටක අතර වායු, පෝෂක සහ අපද්‍රව්‍ය හුවමාරුව සිදු වන්නේ කොතැනද?", opts: ["Large arteries", "Capillaries (කේශනාලිකා)", "Veins", "Aorta"], ans: 1 },
+    { q: "සිහියෙන් යුතුව සැකිලි මාංශ පේශි හැකිලවීමට දායක වන ස්නායු පද්ධතිය කුමක්ද?", opts: ["Somatic nervous system", "Sympathetic system", "Parasympathetic system", "Enteric system"], ans: 0 },
+    { q: "උඩු අත් පා වලට යන ස්නායු මතු වන සුෂුම්නා විශාලනය කුමක්ද?", opts: ["Cervical enlargement", "Lumbar enlargement", "Conus medullaris", "Filum terminale"], ans: 0 },
+    { q: "යටි අත් පා වලට යන ස්නායු මතු වන සුෂුම්නා විශාලනය කුමක්ද?", opts: ["Cervical enlargement", "Lumbar enlargement", "Medulla oblongata", "Pons"], ans: 1 },
+    { q: "ශරීර මධ්‍යයට හෝ අංගයේ ආරම්භක ස්ථානයට වඩා ළඟින් පිහිටි බව හැඳින්වීමට යොදන පදය කුමක්ද?", opts: ["Distal", "Proximal", "Superficial", "Medial"], ans: 1 },
+    { q: "ශරීර මධ්‍ය රේඛාවෙන් (Midline) ඈතින් පිහිටි බව හැඳින්වීමට යොදන පදය කුමක්ද?", opts: ["Medial", "Lateral", "Superior", "Anterior"], ans: 1 }
+  ];
 
-    const mcqBase = isMassage
-      ? [
-          ["සම්බාහන ප්‍රතිකාරයකදී ආරම්භයේදී සිදු කරන මූලික පියවර කුමක්ද?", ["සේවාලාභියාගේ සෞඛ්‍ය තත්ත්වය හා contraindications පරීක්ෂා කිරීම", "වහාම තද පීඩනයක් යෙදීම", "තෙල් රත් නොකර අහඹු ලෙස ගෑම", "ප්‍රතිකාරය නතර කිරීම"], 0],
-          ["සම්බාහනයේදී රුධිර සංසරණය හා ලසිකා ගලා යෑම උත්තේජනය කිරීමට බහුලව භාවිත කරන මූලික චලනය කුමක්ද?", ["Effleurage (සිනිඳු පිරිමැදීම)", "Percussion පමණක්", "Joint cracking", "Hyperextension"], 0],
-          ["පේශිවල ගැටිති ලිහිල් කිරීමට යොදන පීඩන ක්‍රමය කුමක්ද?", ["Deep Tissue / Petrissage", "Passive stretching පමණක්", "Cold spray පමණක්", "Immobilization"], 0],
-          ["සම්බාහන ප්‍රතිකාරයකදී සපුරාම වළක්වා ගත යුතු අවස්ථාවක් වන්නේ කුමක්ද?", ["උණ, උග්‍ර ආසාදන හෝ විවෘත තුවාල පැවතීම", "සාමාන්‍ය මාංශ පේශි තෙහෙට්ටුව", "මානසික ආතතිය", "සන්ධි තද ගතිය"], 0],
-          ["සම්බාහන තෙල් තෝරා ගැනීමේදී ප්‍රධාන වශයෙන් සැලකිලිමත් වන්නේ කුමක් ගැනද?", ["සමේ වර්ගය, අසාත්මිකතා සහ ප්‍රතිකාර අරමුණ", "බෝතලයේ පාට පමණක්", "මිල අධිකම තෙල් පමණක්", "සුවඳ පමණක්"], 0],
-          ["සේවාලාභියාට සුවපහසු ඉරියව්වක් ලබා දීමෙන් ලැබෙන ප්‍රධාන වාසිය කුමක්ද?", ["පේශි සම්පූර්ණයෙන් ලිහිල් වීම හා ආරක්ෂාව", "රුධිර පීඩනය ඉහළ යෑම", "වේදනාව වැඩි වීම", "හුස්ම ගැනීම අපහසු වීම"], 0],
-          ["සම්බාහන ප්‍රතිකාරයකින් පසු සේවාලාභියාට ලබා දෙන සුදුසු පසු-සත්කාර උපදෙස කුමක්ද?", ["ප්‍රමාණවත් ජලය පානය කිරීම හා විවේක ගැනීම", "වහාම බර එසවීම", "තද අව්වේ ඇවිදීම", "ආහාර නොගෙන සිටීම"], 0],
-          ["තෙරපි ශිල්පියෙකුගේ සේවා ස්ථානයේ සනීපාරක්ෂාව පවත්වා ගැනීමට අත්‍යවශ්‍ය වන්නේ කුමක්ද?", ["ප්‍රතිකාරයට පෙර හා පසු අත් සේදීම හා පිරිසිදු රෙදි භාවිතය", "එකම තුවාය සැමට භාවිතය", "නියපොතු දිගට වැවීම", "පාවහන් නොමැතිව සිටීම"], 0],
-          ["පේශි තද ගතිය අඩු කර සන්ධි චලනය පහසු කිරීම සඳහා සම්බාහනය සමඟ ඒකාබද්ධ කළ හැකි ක්‍රමය කුමක්ද?", ["මෘදු Stretching සහ Range of Motion චලන", "අධික බර එසවීම", "තද පහර දීම", "දිගු වේලාවක් එකම ඉරියව්වේ තැබීම"], 0],
-          ["සේවාලාභියාගේ පෞද්ගලිකත්වය සහ විශ්වාසය ආරක්ෂා කිරීම තෙරපි වෘත්තියේදී වැදගත් වන්නේ ඇයි?", ["වෘත්තීය ආචාර ධර්ම සහ සේවාලාභියාගේ මානසික සුවය සඳහා", "කාලය ඉතිරි කර ගැනීමට පමණක්", "වාර්තා නොලියා සිටීමට", "ගාස්තු වැඩි කිරීමට"], 0]
-        ]
-      : isSports
-      ? [
-          ["ක්‍රීඩා පුහුණුවකට (Sports Training) පෙර Warm-up සිදු කිරීමේ ප්‍රධාන අරමුණ කුමක්ද?", ["පේශි හා සන්ධි පුහුණුවට සූදානම් කර තුවාල අවම කිරීම", "වහාම වෙහෙසට පත් වීම", "හෘද ස්පන්දනය අඩු කිරීම", "ව්‍යායාම මගහැරීම"], 0],
-          ["ශාරීරික යෝග්‍යතාවයේ (Physical Fitness) හෘද-ශ්වසන ශක්තිය (Cardio Endurance) වර්ධනය කරන ව්‍යායාමය කුමක්ද?", ["නිරන්තර ධාවනය, පිහිනීම හෝ Aerobic conditioning", "එක තැන වාඩි වී සිටීම", "හුස්ම අල්ලා ගැනීම", "නිදා ගැනීම"], 0],
-          ["වේගය, කඩිසර බව (Agility) සහ සමතුලිතතාව වැඩි දියුණු කිරීමෙන් ක්‍රීඩකයෙකුට ලැබෙන වාසිය කුමක්ද?", ["දිශා වෙනස් කරමින් වේගයෙන් හා ආරක්ෂිතව ක්‍රීඩා කිරීම", "පන්දුව මගහැරීම", "වෙහෙස වැඩි වීම", "සමතුලිතතාව නැති වීම"], 0],
-          ["පුහුණුවකින් පසු Cool-down සිදු කිරීමෙන් ලැබෙන ප්‍රධාන ප්‍රතිලාභය කුමක්ද?", ["හෘද ස්පන්දනය සෙමින් සාමාන්‍ය තත්ත්වයට ගෙන ඒම හා පේශි ලිහිල් කිරීම", "පේශි තද වීම", "කරකැවිල්ල ඇති වීම", "තුවාල වැඩි වීම"], 0],
-          ["ක්‍රීඩකයෙකුගේ පුහුණු සැලැස්මකදී Overload සහ Recovery සමබර කිරීම වැදගත් වන්නේ ඇයි?", ["අධික වෙහෙස (Overtraining) වළක්වා කාර්යසාධනය ඉහළ නැංවීමට", "පුහුණුව නතර කිරීමට", "තුවාල ඇති කර ගැනීමට", "නින්ද නැති කිරීමට"], 0],
-          ["ක්‍රීඩා තුවාලයක් (Sports Injury) වළක්වා ගැනීමට අත්‍යවශ්‍ය මූලික පියවර කුමක්ද?", ["නිවැරදි තාක්ෂණය, සුදුසු පාවහන්/ආම්පන්න සහ ප්‍රමාණවත් Warm-up", "වැරදි ඉරියව්වලින් වේගයෙන් දිවීම", "වේදනාව තිබියදීත් බලෙන් ක්‍රීඩා කිරීම", "උණුසුම් නොවී තද ව්‍යායාම කිරීම"], 0],
-          ["ක්‍රීඩා කාර්යසාධනයේදී (Sports Performance) Hydration (ජලය පානය කිරීම) වැදගත් වන්නේ ඇයි?", ["ශරීර උෂ්ණත්වය පාලනය කර තෙහෙට්ටුව අඩු කිරීමට", "විජලනය ඇති කිරීමට", "පේශි පෙරළීම වැඩි කිරීමට", "අවධානය අඩු කිරීමට"], 0],
-          ["කණ්ඩායම් ක්‍රීඩාවක (Team Sport) සාර්ථකත්වයට වඩාත්ම අවශ්‍ය වන්නේ කුමක්ද?", ["කණ්ඩායම් සන්නිවේදනය, විනය සහ සහයෝගීතාව", "තනිවම ක්‍රීඩා කිරීම", "නීති නොසලකා හැරීම", "පුහුණුව මගහැරීම"], 0],
-          ["ශක්තිය (Strength) සහ පිපිරුම් බලය (Power) වර්ධනය කිරීමට උපකාරී වන පුහුණු අංගය කුමක්ද?", ["Resistance / Strength & Plyometric drills", "නිෂ්ක්‍රීයව සිටීම", "අධික නින්ද", "ව්‍යායාම නොකිරීම"], 0],
-          ["ක්‍රීඩකයෙකුගේ දීර්ඝකාලීන සෞඛ්‍යය හා දක්ෂතා රැක ගැනීමට අත්‍යවශ්‍ය වන්නේ කුමක්ද?", ["නිසි පෝෂණය, ප්‍රමාණවත් විවේකය සහ විද්‍යාත්මක පුහුණුව", "අහඹු ලෙස අධික පුහුණුව", "ආහාර මගහැරීම", "තුවාල සඟවා තැබීම"], 0]
-        ]
-      : [
-          [`${cleanSub} විෂයයේ මූලික මූලධර්ම නිවැරදිව අනුගමනය කිරීමෙන් ලැබෙන ප්‍රධාන ප්‍රතිලාභය කුමක්ද?`, ["නිවැරදි ප්‍රමිතිය හා ආරක්ෂාව සහතික වීම", "කාලය නාස්ති වීම", "දෝෂ වැඩි වීම", "ප්‍රතිඵල අඩු වීම"], 0],
-          [`${cleanSub} පුහුණුවකදී සිදුවිය හැකි අවදානම් අවම කර ගැනීමට ගත යුතු ප්‍රධාන ක්‍රියාමාර්ගය කුමක්ද?`, ["පූර්ව සූදානම, ආරක්ෂිත පිළිවෙත් සහ නිසි අධීක්ෂණය", "නිසි උපදෙස් නොමැතිව ක්‍රියා කිරීම", "ආරක්ෂක උපකරණ මගහැරීම", "හදිසි වේගයෙන් ක්‍රියා කිරීම"], 0],
-          [`${cleanSub} ආශ්‍රිත කාර්යයකදී නිවැරදි වාර්තාකරණය හා ඇගයීම වැදගත් වන්නේ ඇයි?`, ["ප්‍රගතිය මැන බැලීමට සහ ඉදිරි සැලසුම් සකස් කිරීමට", "ලිපිගොනු පුරවා තැබීමට පමණක්", "කාලය ගත කිරීමට", "අවශ්‍ය නොවේ"], 0],
-          [`${cleanSub} විෂය ක්ෂේත්‍රයේ වෘත්තීය ආචාර ධර්ම පවත්වා ගැනීම මගින් සිදු වන්නේ කුමක්ද?`, ["විශ්වසනීයත්වය හා ගුණාත්මක සේවාව තහවුරු වීම", "සේවාලාභී අපහසුතා ඇති වීම", "වෘත්තීය ගෞරවය හීන වීම", "ගැටුම් ඇති වීම"], 0],
-          [`${cleanSub} පිළිබඳ ප්‍රායෝගික අභ්‍යාසයකට පෙර සිදු කළ යුතු වැදගත්ම කාර්යය කුමක්ද?`, ["අදාළ න්‍යායාත්මක කරුණු හා ක්‍රියා පටිපාටි තහවුරු කර ගැනීම", "ප්‍රශ්න නොඅසා ආරම්භ කිරීම", "උපකරණ පරීක්ෂා නොකිරීම", "සැලැස්මක් නොමැතිව ඉදිරියට යෑම"], 0],
-          [`${cleanSub} ක්ෂේත්‍රයේ ගුණාත්මකභාවය ඉහළ නැංවීමට වඩාත්ම බලපාන සාධකය කුමක්ද?`, ["නිරන්තර පුහුණුව, නිවැරදි තාක්ෂණය සහ සමාලෝචනය", "අවම උත්සාහය", "පැරණි වැරදි පුරුදු දිගටම ගෙන යෑම", "ප්‍රමිති නොසලකා හැරීම"], 0],
-          [`${cleanSub} ආශ්‍රිත ගැටලුවක් හඳුනා ගැනීමේදී පළමුව සිදු කළ යුත්තේ කුමක්ද?`, ["මූලික හේතු නිවැරදිව නිරීක්ෂණය කර විශ්ලේෂණය කිරීම", "අනුමානයෙන් විසඳුම් යෙදීම", "ගැටලුව සඟවා තැබීම", "පියවර මගහැරීම"], 0],
-          [`${cleanSub} විෂයයෙහි සාර්ථක ප්‍රතිඵලයක් සඳහා කාල කළමනාකරණය වැදගත් වන්නේ ඇයි?`, ["සියලු අදියර නියමිත පිළිවෙලට හා කාලයට නිම කිරීමට", "කඩිමුඩියේ වැරදි සිදු කිරීමට", "කාර්යයන් අතරමග නතර කිරීමට", "අදාළ නොවේ"], 0],
-          [`${cleanSub} පුහුණු සැසියක අවසානයේ සිදු කරන සමාලෝචනයෙන් ලැබෙන ප්‍රධාන වාසිය කුමක්ද?`, ["ඉගෙන ගත් කරුණු තහවුරු කර වැඩිදියුණු කළ යුතු තැන් හඳුනා ගැනීම", "කිසිදු වෙනසක් නොකිරීම", "වාර්තා මකා දැමීම", "අවධානය අඩු කිරීම"], 0],
-          [`${cleanSub} ක්ෂේත්‍රයේ වෘත්තීය දියුණුව සඳහා අත්‍යවශ්‍ය වන්නේ කුමක්ද?`, ["යාවත්කාලීන දැනුම, වගකීමෙන් කටයුතු කිරීම සහ කණ්ඩායම් සහයෝගය", "ඉගෙනීම නතර කිරීම", "තනිවම නීති කඩ කිරීම", "ප්‍රමිති නොසලකා හැරීම"], 0]
-        ];
+  const ANATOMY_E2_10_SI = [
+    { q: "'Anatomical position' (ව්‍යුහ විද්‍යාත්මක පිහිටීම) යනු කුමක්ද? එය සඳහනක් ලෙස භාවිතා කරන්නේ ඇයි? (ලකුණු 2)" },
+    { q: "Tendon (කණ්ඩරාව) සහ Ligament (ස්නායු බන්ධනය) අතර ප්‍රධාන වෙනස්කම් දෙකක් ලියන්න. (ලකුණු 2)" },
+    { q: "මානව කශේරුකාවේ කලාප 5 නම් කර, ග්‍රීවා කශේරුකා (Cervical) ගණන සඳහන් කරන්න. (ලකුණු 2)" },
+    { q: "Fascia යනු කුමක්ද? මාංශ පේශි ව්‍යුහ විද්‍යාවේදී එහි ප්‍රධාන කාර්යයන් දෙකක් ලියන්න. (ලකුණු 2)" },
+    { q: "Arteries (ධමනි) සහ Veins (ශිරා) අතර වෙනස්කම් දෙකක් සඳහන් කරන්න. (ලකුණු 2)" },
+    { q: "සමේ ප්‍රධාන ස්තර දෙක නම් කර, එක් එක් ස්තරයේ එක් විශේෂ ලක්ෂණයක් බැගින් ලියන්න. (ලකුණු 2)" },
+    { q: "සැකිලි මාංශ පේශියක 'Origin' සහ 'Insertion' යන පද දෙක පැහැදිලි කරන්න. (ලකුණු 2)" },
+    { q: "Synovial joint (ශ්ලේෂ්මල සන්ධිය) යනු කුමක්ද? මිනිස් සිරුරේ එක් උදාහරණයක් දෙන්න. (ලකුණු 2)" },
+    { q: "වසා පද්ධතියේ (Lymphatic system) ප්‍රධාන කාර්යයන් දෙකක් ලියන්න. (ලකුණු 2)" },
+    { q: "'Proximal' සහ 'Distal' යන ව්‍යුහ විද්‍යාත්මක යෙදුම් උදාහරණයකින් පැහැදිලි කරන්න. (ලකුණු 2)" }
+  ];
 
-    for (let i = 1; i <= 50; i++) {
-      const tpl = mcqBase[(i - 1) % mcqBase.length];
-      out.push({
-        id: cleanSub.slice(0, 3).toUpperCase().replace(/[^A-Z0-9]/g, "S") + "-M-" + i,
-        subject: cleanSub,
-        type: "MCQ",
-        q: `[${cleanSub}] MCQ ${i}: ${tpl[0]}`,
-        opts: tpl[1],
-        ans: tpl[2]
-      });
+  const ANATOMY_E3_10_SI = [
+    { q: "සමේ ප්‍රධාන ස්තර තුනේ (Epidermis, Dermis, Hypodermis) ව්‍යුහය සහ කාර්යයන් විස්තර කරන්න. (ලකුණු 3)" },
+    { q: "ශ්වසන ක්‍රියාවලියේදී ප්‍රාචීරයේ (Diaphragm) ව්‍යුහය සහ ප්‍රධාන කාර්යය පැහැදිලි කරන්න. (ලකුණු 3)" },
+    { q: "Rotator cuff මාංශ පේශි සතර නම් කර, උරහිස් සන්ධියේ ස්ථාවරත්වයට ඒවා දක්වන දායකත්වය විස්තර කරන්න. (ලකුණු 3)" },
+    { q: "හෘදයේ කුටීර හතර හරහා රුධිරය ගමන් කරන මාර්ගය පියවරෙන් පියවර සඳහන් කරන්න. (ලකුණු 3)" },
+    { q: "Synovial joint එකක සුමට චලනයට උපකාරී වන ප්‍රධාන ව්‍යුහාත්මක අංග විස්තර කරන්න. (ලකුණු 3)" },
+    { q: "ස්වයංසාධක ස්නායු පද්ධතියේ Sympathetic සහ Parasympathetic කොටස් අතර වෙනස්කම් පැහැදිලි කරන්න. (ලකුණු 3)" },
+    { q: "දණහිස් සන්ධියේ Menisci සහ Cruciate ligaments වල ව්‍යුහය සහ කාර්යය විස්තර කරන්න. (ලකුණු 3)" },
+    { q: "Quadriceps femoris මාංශ පේශි කාණ්ඩයේ Origin, Insertion සහ ක්‍රියාව පැහැදිලි කරන්න. (ලකුණු 3)" },
+    { q: "Brachial plexus පිළිබඳව විස්තර කර, ඉන් පැන නඟින ප්‍රධාන ස්නායු දෙකක් නම් කරන්න. (ලකුණු 3)" },
+    { q: "තරල පිටවීම සහ ආරක්ෂාව සඳහා වසා නාලිකා සහ වසා ගැටිති එක්ව ක්‍රියා කරන ආකාරය පැහැදිලි කරන්න. (ලකුණු 3)" }
+  ];
+
+  const ANATOMY_E5_10_SI = [
+    { q: "මානව කශේරුකාවේ ව්‍යුහය, එහි වක්‍රතා, අන්තර් කශේරුක තැටි (Intervertebral discs) සහ ජෛව යාන්ත්‍රික කාර්යය සවිස්තරාත්මකව විස්තර කරන්න. (ලකුණු 5)" },
+    { q: "උරහිස් පටියේ (Shoulder girdle) අස්ථි සහ සන්ධි විස්තර කර, Scapulohumeral rhythm මගින් අත සම්පූර්ණයෙන් ඉහළට එසවෙන ආකාරය පැහැදිලි කරන්න. (ලකුණු 5)" },
+    { q: "ඉරියව් සහ ගමනාගමනයට අදාළව යටි අත් පා වල (Hip, Thigh, Knee, Leg, Foot) මාංශ පේශි සහ අස්ථි ව්‍යුහය සවිස්තරාත්මකව විස්තර කරන්න. (ලකුණු 5)" },
+    { q: "ස්නායු පද්ධතියේ සංවිධානය (මධ්‍ය සහ පර්යන්ත; සෝමැටික සහ ස්වයංසාධක) විස්තර කර, මාංශ පේශි තානය සහ ප්‍රතීක ක්‍රියා සඳහා ස්නායු සැපයුම බලපාන ආකාරය පැහැදිලි කරන්න. (ලකුණු 5)" },
+    { q: "රුධිර සංසරණය සහ වසා සංසරණය විස්තරාත්මකව පැහැදිලි කර, චලනයේදී ශිරා රුධිර ප්‍රවාහය සහ වසා ප්‍රවාහය පහසු වන ආකාරය සඳහන් කරන්න. (ලකුණු 5)" },
+    { q: "සමේ ස්තර සහ එහි අනුබද්ධ ව්‍යුහ (කෙස් කූප, ස්වේද ග්‍රන්ථි, සේබේෂස් ග්‍රන්ථි, සංවේද ප්‍රතිග්‍රාහක) සහ ඒවායේ කායික කාර්යයන් විස්තර කරන්න. (ලකුණු 5)" },
+    { q: "ශ්‍රෝණි පටිය (Pelvic girdle), උකුල් සන්ධිය සහ කටී කශේරුකාවේ (Lumbar spine) ව්‍යුහය විමසා, කඳේ ස්ථාවරත්වය සඳහා ඒවා එක්ව ක්‍රියා කරන ආකාරය පැහැදිලි කරන්න. (ලකුණු 5)" },
+    { q: "සැකිලි මාංශ පේශි වල ව්‍යුහය, වර්ගීකරණය, මාංශ පේශි තන්තු වර්ග සහ සම්බන්ධක පටක ආවරණ (Endomysium, Perimysium, Epimysium) විස්තර කරන්න. (ලකුණු 5)" },
+    { q: "ගෙල සහ උරස් බිත්තියේ ව්‍යුහය, ග්‍රීවා මාංශ පේශි, Scalenes, ඉළ ඇට සහ Intercostal මාංශ පේශි ශ්වසනය සහ ඉරියව් සමඟ සම්බන්ධ කර විස්තර කරන්න. (ලකුණු 5)" },
+    { q: "සන්ධි වර්ග (Fibrous, Cartilaginous, Synovial) උදාහරණ සහ සායනික/ප්‍රතිකාරක වැදගත්කම සමඟ පිළිවෙළකට විස්තර කරන්න. (ලකුණු 5)" }
+  ];
+
+  function buildSubjectQuestions(sub, mcqCount = 50, e2Count = 10, e3Count = 10, e5Count = 10, customText = "") {
+    const isAnatomy = /anatomy/i.test(sub);
+    const sentences = (customText || "")
+      .replace(/\s+/g, " ")
+      .split(/(?<=[.!?।])\s+/)
+      .map(s => s.trim())
+      .filter(s => s.length > 15);
+
+    const mcq = [];
+    for (let i = 1; i <= mcqCount; i++) {
+      if (isAnatomy && sentences.length === 0 && i <= ANATOMY_MCQ_50_SI.length) {
+        const item = ANATOMY_MCQ_50_SI[i - 1];
+        mcq.push({
+          id: `MCQ_${sub}_${i}`,
+          q: item.q,
+          opts: [...item.opts],
+          ans: item.ans
+        });
+      } else {
+        const topic = sentences.length > 0
+          ? sentences[(i - 1) % sentences.length]
+          : `${sub} පාඩමේ ${((i - 1) % 15) + 1} වැනි කරුණ`;
+        const shortT = topic.length > 85 ? topic.slice(0, 82) + "..." : topic;
+        mcq.push({
+          id: `MCQ_${sub}_${i}`,
+          q: `[${sub} - ප්‍රශ්නය ${i}] "${shortT}" සම්බන්ධයෙන් වඩාත් නිවැරදි ප්‍රකාශය කුමක්ද?`,
+          opts: [
+            `${shortT.slice(0, 42)} පිළිබඳ මූලික ව්‍යුහාත්මක/ක්‍රියාකාරී කරුණ`,
+            `${sub} විෂයයේ ද්විතීයික සම්බන්ධතාව (${i})`,
+            `${sub} විෂයයේ ප්‍රායෝගික/සායනික වැදගත්කම (${i})`,
+            `ඉහත කිසිවක් නිවැරදි නොවේ`
+          ],
+          ans: (i - 1) % 4
+        });
+      }
     }
 
-    const e2List = isMassage
-      ? [
-          ["සම්බාහන ප්‍රතිකාරයකට පෙර සේවාලාභියාගෙන් විමසිය යුතු ප්‍රධාන කරුණු 2ක් ලියන්න.", "1) වෛද්‍ය තත්ත්වයන්, තුවාල හෝ අසාත්මිකතා තිබේද යන්න.\n2) වේදනාව හෝ අපහසුතාව ඇති ස්ථාන මොනවාද යන්න."],
-          ["සම්බාහනයේදී Effleurage චලනය මගින් ලැබෙන මූලික ප්‍රයෝජන 2ක් සඳහන් කරන්න.", "1) සමට තෙල් මෘදු ලෙස පැතිරවීම හා සන්සුන් කිරීම.\n2) රුධිර හා ලසිකා සංසරණය ආරම්භ කිරීම."],
-          ["සම්බාහන ප්‍රතිකාරයක් සිදු නොකළ යුතු අවස්ථා 2ක් නම් කරන්න.", "1) උණ හෝ බෝවන ආසාදන පැවතීම.\n2) විවෘත තුවාල, දැවිල්ල හෝ රුධිර කැටි ගැසීමේ අවදානම්."],
-          ["තෙරපි ශිල්පියෙකුගේ ශරීර ඉරියව්ව නිවැරදිව තබා ගැනීමෙන් ලැබෙන වාසි 2ක් ලියන්න.", "1) ශිල්පියාගේ කොඳු ඇට පෙළ හා පේශි වෙහෙස අඩු වීම.\n2) දිගු වේලාවක් ස්ථාවර පීඩනයක් පවත්වා ගත හැකි වීම."],
-          ["සම්බාහනයෙන් පසු සේවාලාභියාට දෙන පසු-සත්කාර උපදෙස් 2ක් සඳහන් කරන්න.", "1) ප්‍රමාණවත් තරම් ජලය පානය කිරීම.\n2) පැය කිහිපයක් විවේකීව සිටීම."],
-          ["සම්බාහන කාමරයක තිබිය යුතු මූලික පහසුකම් 2ක් ලියන්න.", "1) පිරිසිදු සම්බාහන ඇඳ සහ ලිනන්/රෙදි.\n2) සුදුසු උෂ්ණත්වය, ආලෝකය සහ වාතාශ්‍රය."],
-          ["සම්බාහන තෙල් වර්ගයක් භාවිත කිරීමට පෙර patch test කිරීමේ වැදගත්කම කරුණු 2කින් ලියන්න.", "1) සමේ අසාත්මිකතා කල්තියා හඳුනා ගැනීම.\n2) සේවාලාභියාගේ සමේ ආරක්ෂාව තහවුරු කිරීම."],
-          ["මාංශ පේශි තද ගතිය අඩු කිරීමට සම්බාහනය උපකාරී වන ආකාරය කරුණු 2කින් දක්වන්න.", "1) පේශි තන්තු ලිහිල් කර රුධිර සැපයුම වැඩි කරයි.\n2) වේදනාව හා තද ගතිය සමනය කරයි."],
-          ["සම්බාහනයේදී පීඩනයේ තීව්‍රතාව සකස් කිරීමේදී සැලකිලිමත් විය යුතු කරුණු 2ක් ලියන්න.", "1) සේවාලාභියාගේ වේදනා සීමාව හා ප්‍රතිචාරය.\n2) ප්‍රතිකාර කරන ශරීර කොටසේ සංවේදීතාව."],
-          ["සේවාලාභියාගේ පෞද්ගලිකත්වය රැකීම සඳහා ගත හැකි පියවර 2ක් ලියන්න.", "1) ඇඳුම් මාරු කිරීමේදී තිර/ආවරණ භාවිතය.\n2) ප්‍රතිකාර නොකරන කොටස් රෙදි මගින් ආවරණය කිරීම."]
-        ]
-      : isSports
-      ? [
-          [`${cleanSub} පුහුණුවකට පෙර Warm-up කිරීමේ වැදගත්කම කරුණු 2කින් ලියන්න.`, "1) මාංශ පේශි හා සන්ධි චලනයට සූදානම් කිරීම.\n2) ක්‍රීඩා තුවාල ඇති වීමේ අවදානම අඩු කිරීම."],
-          [`${cleanSub} හි Cool-down අදියර මගින් ලැබෙන ප්‍රධාන ප්‍රයෝජන 2ක් සඳහන් කරන්න.`, "1) හෘද ස්පන්දනය ක්‍රමයෙන් සාමාන්‍ය තත්ත්වයට ගෙන ඒම.\n2) පේශි තද ගතිය හා වෙහෙස සමනය කිරීම."],
-          [`ක්‍රීඩකයෙකුගේ පුහුණු සැලසුමකදී විවේකය (Rest/Recovery) අත්‍යවශ්‍ය වන්නේ ඇයි? කරුණු 2කින් ලියන්න.`, "1) පේශි යථා තත්ත්වයට පත් වී ශක්තිය ගොඩනැගීමට.\n2) අධික වෙහෙස හා තුවාල වළක්වා ගැනීමට."],
-          [`${cleanSub} පුහුණුවකදී ජලය පානය කිරීමේ (Hydration) වැදගත්කම කරුණු 2කින් දක්වන්න.`, "1) ශරීර උෂ්ණත්වය සමතුලිතව පවත්වා ගැනීමට.\n2) තෙහෙට්ටුව අඩු කර කාර්යසාධනය රැක ගැනීමට."],
-          [`${cleanSub} ක්‍රීඩකයෙකුට Speed සහ Agility වර්ධනය කර ගැනීමෙන් ලැබෙන වාසි 2ක් ලියන්න.`, "1) වේගයෙන් හා නිවැරදිව චලන සිදු කළ හැකි වීම.\n2) තරඟ අවස්ථාවලදී ප්‍රතිවාදීන්ට වඩා ඉක්මන් ප්‍රතිචාර දැක්වීම."],
-          [`ක්‍රීඩා පුහුණුවකදී ආරක්ෂිත පිළිවෙත් පිළිපැදීමට ගත හැකි පියවර 2ක් ලියන්න.`, "1) සුදුසු ඇඳුම්/පාවහන් හා ආම්පන්න භාවිතය.\n2) පුහුණු භූමිය හා උපකරණ පරීක්ෂා කිරීම."],
-          [`${cleanSub} හි කණ්ඩායම් විනය හා කාල කළමනාකරණයේ වැදගත්කම කරුණු 2කින් ලියන්න.`, "1) පුහුණු සැසි නියමිත පිළිවෙලට පවත්වා ගැනීම.\n2) කණ්ඩායමේ සමගිය හා කාර්යක්ෂමතාව ඉහළ යෑම."],
-          [`ක්‍රීඩකයෙකුගේ මානසික සූදානම (Mental focus) හා ආත්ම විශ්වාසයේ වැදගත්කම කරුණු 2කින් ලියන්න.`, "1) තරඟ හෝ පුහුණු අවස්ථාවලදී නිවැරදි තීරණ ගැනීමට.\n2) පීඩනය හමුවේ සන්සුන්ව ක්‍රියා කිරීමට."],
-          [`${cleanSub} පුහුණුවකදී පෝෂණයේ (Nutrition) වැදගත්කම කරුණු 2කින් සඳහන් කරන්න.`, "1) ව්‍යායාම සඳහා අවශ්‍ය ශක්තිය ලබා දීම.\n2) පුහුණුවෙන් පසු ශරීරය යථා තත්ත්වයට පත් කිරීම."],
-          [`ක්‍රීඩා තුවාලයක් ඇති වූ විට මූලිකව සැලකිලිමත් විය යුතු කරුණු 2ක් ලියන්න.`, "1) වහාම ක්‍රියාකාරකම නතර කර ආරක්ෂිත ස්ථානයක තැබීම.\n2) අවශ්‍ය මූලික ප්‍රථමාධාර හෝ වෛද්‍ය උපදෙස් ලබා ගැනීම."]
-        ]
-      : [
-          [`${cleanSub} විෂයයේ මූලික අරමුණු 2ක් පැහැදිලිව ලියන්න.`, `1) ${cleanSub} පිළිබඳ නිවැරදි න්‍යායාත්මක දැනුම ලබා දීම.\n2) ප්‍රායෝගික කුසලතා හා වෘත්තීය ආකල්ප වර්ධනය කිරීම.`],
-          [`${cleanSub} ආශ්‍රිත කටයුත්තකදී ආරක්ෂාව තහවුරු කිරීමට ගත හැකි පියවර 2ක් ලියන්න.`, "1) ආරක්ෂිත නීති හා ක්‍රියා පටිපාටි අනුගමනය කිරීම.\n2) උපකරණ හා පරිසරය පූර්ව ලෙස පරීක්ෂා කිරීම."],
-          [`${cleanSub} විෂයයෙහි සැලසුම්කරණයේ වැදගත්කම කරුණු 2කින් සඳහන් කරන්න.`, "1) කාලය හා සම්පත් කාර්යක්ෂමව යෙදවීම.\n2) අපේක්ෂිත ඉලක්ක පහසුවෙන් සපුරා ගැනීම."],
-          [`${cleanSub} ක්ෂේත්‍රයේ වෘත්තීය ආචාර ධර්ම පිළිපැදීමේ ප්‍රයෝජන 2ක් ලියන්න.`, "1) විශ්වාසය හා වගකීම තහවුරු වීම.\n2) සේවාවේ ගුණාත්මකභාවය ඉහළ යෑම."],
-          [`${cleanSub} පිළිබඳ ප්‍රායෝගික පුහුණුවකදී පැන නැගිය හැකි පොදු අභියෝග 2ක් නම් කරන්න.`, "1) මූලික පුහුණුව අඩුකම.\n2) කාල කළමනාකරණයේ අඩුපාඩු."],
-          [`${cleanSub} විෂයයෙහි නිවැරදි වාර්තා තබා ගැනීම වැදගත් වන්නේ ඇයි? කරුණු 2කින් ලියන්න.`, "1) සිදු කළ කාර්යයන්හි නිරවද්‍යතාව තහවුරු කිරීමට.\n2) ඉදිරි ඇගයීම් සඳහා පහසු වීමට."],
-          [`${cleanSub} ආශ්‍රිත කාර්යයකදී කණ්ඩායම් ක්‍රියාකාරිත්වයේ වැදගත්කම කරුණු 2කින් දක්වන්න.`, "1) කාර්යයන් බෙදාගෙන වේගවත්ව නිම කිරීම.\n2) විවිධ අදහස් හුවමාරුවෙන් ගුණාත්මකභාවය වැඩි වීම."],
-          [`${cleanSub} විෂයයේ දැනුම යාවත්කාලීන කර ගැනීමට භාවිත කළ හැකි මූලාශ්‍ර 2ක් ලියන්න.`, "1) පිළිගත් පෙළපොත්, මාර්ගෝපදේශ සහ පුහුණු සැසි.\n2) ප්‍රායෝගික අත්දැකීම් හා විශේෂඥ උපදෙස්."],
-          [`${cleanSub} ක්ෂේත්‍රයේ සේවාලාභී තෘප්තිය ඉහළ නැංවීමට ගත හැකි ක්‍රියාමාර්ග 2ක් ලියන්න.`, "1) පැහැදිලි සන්නිවේදනය හා ගෞරවනීය සැලකීම.\n2) නියමිත ප්‍රමිතියට සේවය ලබා දීම."],
-          [`${cleanSub} විෂයයේ අවසන් ඇගයීමකදී සැලකිල්ලට ගත යුතු ප්‍රධාන කරුණු 2ක් ලියන්න.`, "1) න්‍යායාත්මක හා ප්‍රායෝගික දැනුමේ සමබරතාව.\n2) නියමිත කාලය තුළ සම්පූර්ණත්වය."]
-        ];
-
-    const e3List = isMassage
-      ? [
-          ["සම්බාහන ප්‍රතිකාරයක ප්‍රධාන අදියර කරුණු 3කින් විස්තර කරන්න.", "1) ආරම්භය: උපදෙස් ලබා ගැනීම හා මෘදු පිරිමැදීම.\n2) මැද: අදාළ තෙරපි ක්‍රම භාවිතය.\n3) අවසානය: සන්සුන් කිරීම හා පසු-සත්කාර උපදෙස්."],
-          ["සම්බාහනය මගින් ශරීරයට ලැබෙන භෞතික හා මානසික ප්‍රතිලාභ 3ක් ලියන්න.", "1) මාංශ පේශි ලිහිල් වීම හා සන්ධි චලනය පහසු වීම.\n2) රුධිර හා ලසිකා සංසරණය වැඩි වීම.\n3) මානසික ආතතිය අඩු වී විවේකය ලැබීම."],
-          ["තෙරපි ශිල්පියෙකු සතුව තිබිය යුතු ප්‍රධාන වෘත්තීය ගුණාංග 3ක් සඳහන් කරන්න.", "1) ඉවසීම හා සංවේදීතාව.\n2) පිරිසිදුකම හා පිළිවෙල.\n3) වෘත්තීය රහස්‍යභාවය රැකීම."],
-          ["සම්බාහන ක්‍රමවලදී භාවිත වන මූලික චලන වර්ග 3ක් නම් කර, කෙටි විස්තරයක් ලියන්න.", "1) Effleurage: සිනිඳු පිරිමැදීම.\n2) Petrissage: ඇඹරීම/තෙරපීම.\n3) Friction: ගැඹුරු ඝර්ෂණ චලන."],
-          ["සම්බාහන ප්‍රතිකාරයක් අතරතුර සේවාලාභියාට වේදනාවක් ඇති වුවහොත් ගත යුතු පියවර 3ක් ලියන්න.", "1) වහාම පීඩනය අඩු කිරීම හෝ නතර කිරීම.\n2) සේවාලාභියාගෙන් තත්ත්වය විමසීම.\n3) අවශ්‍ය නම් ස්ථානය වෙනස් කිරීම හෝ ප්‍රතිකාරය නතර කිරීම."],
-          ["සම්බාහන තෙල් භාවිතයේදී සැලකිලිමත් විය යුතු කරුණු 3ක් ලියන්න.", "1) ප්‍රමාණවත් ප්‍රමාණයක් භාවිත කිරීම.\n2) තෙල් සුළු වශයෙන් උණුසුම් කිරීම.\n3) සමේ අසාත්මිකතා නොමැති බව තහවුරු කිරීම."],
-          ["සම්බාහන ප්‍රතිකාරයකට පෙර සේවාලාභියා සූදානම් කරන ආකාරය කරුණු 3කින් ලියන්න.", "1) සුවපහසු ඉරියව්වකින් තැබීම.\n2) ආභරණ/තද ඇඳුම් ඉවත් කිරීමට උපදෙස් දීම.\n3) ප්‍රතිකාර ක්‍රියාවලිය පැහැදිලි කිරීම."],
-          ["සම්බාහනයේදී රුධිර සංසරණයට ඇති වන බලපෑම කරුණු 3කින් පැහැදිලි කරන්න.", "1) පටක වලට ඔක්සිජන් සැපයුම වැඩි කරයි.\n2) පෝෂ්‍ය පදාර්ථ ගෙන යෑමට සහාය වේ.\n3) පරිවෘත්තීය අපද්‍රව්‍ය ඉවත් කිරීමට උදව් වේ."],
-          ["සම්බාහන සේවාවකදී ලේඛන හා සටහන් පවත්වා ගැනීමේ වැදගත්කම කරුණු 3කින් ලියන්න.", "1) සේවාලාභියාගේ ඉතිහාසය මතක තබා ගැනීම.\n2) ප්‍රගතිය සංසන්දනය කිරීම.\n3) නීතිමය හා වෘත්තීය ආරක්ෂාව."],
-          ["සම්බාහන ප්‍රතිකාරයකින් පසු සේවාලාභියාට ලබා දිය යුතු උපදෙස් 3ක් ලියන්න.", "1) සෙමින් නැගිටීම.\n2) ජලය පානය කිරීම.\n3) එදිනම අධික වෙහෙසකර ක්‍රියා වැළකීම."]
-        ]
-      : isSports
-      ? [
-          [`${cleanSub} පුහුණු සැසියක ප්‍රධාන අංග 3ක් නම් කර, කෙටි විස්තරයක් ලියන්න.`, "1) Warm-up: ශරීරය සූදානම් කිරීම.\n2) Main Conditioning/Skill: ප්‍රධාන පුහුණුව.\n3) Cool-down: සන්සුන් කිරීම හා Stretching."],
-          [`ක්‍රීඩකයෙකුගේ ශාරීරික යෝග්‍යතා අංග (Endurance, Strength, Agility) කරුණු 3කින් පැහැදිලි කරන්න.`, "1) Endurance: දිගු වේලාවක් ක්‍රියා කිරීමේ හැකියාව.\n2) Strength: පේශි බලය.\n3) Agility: වේගයෙන් දිශා වෙනස් කිරීමේ හැකියාව."],
-          [`${cleanSub} පුහුණුවකදී තුවාල වැළැක්වීමට ගත හැකි ක්‍රියාමාර්ග 3ක් ලියන්න.`, "1) නිසි Warm-up හා Cool-down.\n2) නිවැරදි තාක්ෂණික ඉරියව්.\n3) අධික වෙහෙස වළක්වා ගැනීම."],
-          [`ක්‍රීඩා පුහුණුවකදී පුහුණුකරුවෙකුගේ ප්‍රධාන වගකීම් 3ක් සඳහන් කරන්න.`, "1) ආරක්ෂිත පුහුණු පරිසරයක් සැකසීම.\n2) නිවැරදි තාක්ෂණය ඉගැන්වීම.\n3) ක්‍රීඩකයින්ගේ ප්‍රගතිය නිරීක්ෂණය කිරීම."],
-          [`${cleanSub} ක්‍රීඩකයෙකුට දිනපතා පුහුණුවෙන් ලැබෙන ප්‍රධාන ප්‍රතිලාභ 3ක් ලියන්න.`, "1) ශාරීරික ශක්තිය හා කඩිසර බව වර්ධනය.\n2) විනය හා කැපවීම ඉහළ යෑම.\n3) තරඟකාරී සූදානම තහවුරු වීම."],
-          [`ක්‍රීඩා කාර්යසාධනයට බලපාන ජීවන රටා සාධක 3ක් නම් කරන්න.`, "1) ප්‍රමාණවත් නින්ද හා විවේකය.\n2) සමබර පෝෂණය.\n3) නිසි ජල පරිභෝජනය."],
-          [`${cleanSub} හි කණ්ඩායම් හැඟීම වර්ධනය කිරීමට ගත හැකි පියවර 3ක් ලියන්න.`, "1) ඒකාබද්ධ පුහුණු අභ්‍යාස.\n2) පැහැදිලි සන්නිවේදනය.\n3) එකිනෙකාට සහයෝගය දැක්වීම."],
-          [`ක්‍රීඩා තරඟයකට පෙර ක්‍රීඩකයෙකු අනුගමනය කළ යුතු සූදානම් වීමේ කරුණු 3ක් ලියන්න.`, "1) ශාරීරික හා මානසික සූදානම.\n2) අවශ්‍ය උපකරණ පරීක්ෂා කිරීම.\n3) නියමිත වේලාවට පැමිණීම."],
-          [`${cleanSub} පුහුණුවකදී අධික තෙහෙට්ටුව (Fatigue) හඳුනා ගැනීමේ ලක්ෂණ 3ක් ලියන්න.`, "1) කාර්යසාධනය හා වේගය අඩු වීම.\n2) පේශි වේදනාව හෝ තද ගතිය.\n3) අවධානය අඩු වීම."],
-          [`ක්‍රීඩා අංශයේ වෘත්තීය වර්ධනය සඳහා වැදගත් වන කරුණු 3ක් ලියන්න.`, "1) නිරන්තර පුහුණුව හා අධ්‍යයනය.\n2) විනය හා ක්‍රීඩා ආචාර ධර්ම.\n3) තුවාල වලින් ආරක්ෂා වීම."]
-        ]
-      : [
-          [`${cleanSub} විෂයයේ මූලික සංකල්ප 3ක් නම් කර, කෙටි විස්තරයක් ලියන්න.`, `1) ${cleanSub} මූලික න්‍යාය.\n2) ක්‍රියා පටිපාටි.\n3) ආරක්ෂිත ප්‍රමිති.`],
-          [`${cleanSub} ආශ්‍රිත කාර්යයකදී ගුණාත්මකභාවය රැක ගැනීමට බලපාන සාධක 3ක් ලියන්න.`, "1) නිවැරදි ක්‍රමවේදය.\n2) පුහුණු ශ්‍රමය.\n3) නිසි පරීක්ෂාව."],
-          [`${cleanSub} විෂයයෙහි ප්‍රායෝගික කුසලතා වර්ධනය කර ගැනීමට ක්‍රම 3ක් ලියන්න.`, "1) නිරන්තර අභ්‍යාස.\n2) වැරදි විශ්ලේෂණය.\n3) උපදේශක මඟ පෙන්වීම."],
-          [`${cleanSub} ක්ෂේත්‍රයේ ආරක්ෂක කළමනාකරණයේ වැදගත්කම කරුණු 3කින් දක්වන්න.`, "1) අනතුරු වැළැක්වීම.\n2) උපකරණ ආරක්ෂාව.\n3) විශ්වාසදායක පරිසරය."],
-          [`${cleanSub} විෂයයෙහි ගැටලු විසඳීමේ පියවර 3ක් පැහැදිලි කරන්න.`, "1) ගැටලුව හඳුනා ගැනීම.\n2) හේතු සෙවීම.\n3) සුදුසු විසඳුම ක්‍රියාත්මක කිරීම."],
-          [`${cleanSub} පුහුණුවකදී කාල කළමනාකරණයෙන් ලැබෙන ප්‍රතිලාභ 3ක් ලියන්න.`, "1) නියමිත වේලාවට වැඩ නිම කිරීම.\n2) ආතතිය අඩු වීම.\n3) ඵලදායීතාව ඉහළ යෑම."],
-          [`${cleanSub} විෂයයෙහි සේවාලාභී සබඳතා ශක්තිමත් කිරීමට කරුණු 3ක් ලියන්න.`, "1) පැහැදිලි සන්නිවේදනය.\n2) ගෞරවය හා විනීතභාවය.\n3) නියමිත පොරොන්දු ඉටු කිරීම."],
-          [`${cleanSub} ක්ෂේත්‍රයේ වෘත්තීය සංවර්ධනය සඳහා වැදගත් වන කරුණු 3ක් ලියන්න.`, "1) අඛණ්ඩ ඉගෙනීම.\n2) ස්වයං ඇගයීම.\n3) වෘත්තීය ප්‍රමිති පිළිපැදීම."],
-          [`${cleanSub} විෂයයෙහි ලේඛනගත කිරීමේදී සැලකිලිමත් විය යුතු කරුණු 3ක් ලියන්න.`, "1) නිවැරදි දින හා විස්තර.\n2) පැහැදිලි බව.\n3) රහස්‍යභාවය."],
-          [`${cleanSub} විෂයයෙහි සාර්ථකත්වය මැන බැලීමට යොදා ගත හැකි නිර්ණායක 3ක් ලියන්න.`, "1) නිරවද්‍යතාව.\n2) කාලෝචිතභාවය.\n3) අපේක්ෂිත ප්‍රතිඵල සපුරාලීම."]
-        ];
-
-    const e5List = isMassage
-      ? [
-          ["සම්බාහන ප්‍රතිකාරයක අරමුණු, ක්‍රියා පටිපාටිය සහ ආරක්ෂක පියවර විස්තරාත්මකව ලියන්න.", "ප්‍රතිකාරයේ අරමුණ, සූදානම, චලන ක්‍රම සහ ආරක්ෂක ක්‍රියාමාර්ග විස්තර කර ඇත."],
-          ["සම්බාහනයේදී භාවිත කරන ප්‍රධාන තෙරපි චලන සහ ඒවායේ කාර්යයන් විස්තර කරන්න.", "එක් එක් චලන වර්ගයේ ක්‍රියාකාරිත්වය සහ ශරීරයට ඇති බලපෑම පැහැදිලි කර ඇත."],
-          ["සම්බාහන ප්‍රතිකාරයකදී සලකා බැලිය යුතු Contraindications සහ Precautions විස්තරාත්මකව ලියන්න.", "සම්පූර්ණ හා දේශීය contraindications සහ ආරක්ෂිත පියවර විස්තර කර ඇත."],
-          ["තෙරපි ශිල්පියෙකුගේ වෘත්තීය ආචාර ධර්ම, සේවාලාභී ආරක්ෂාව සහ රහස්‍යභාවය පිළිබඳ විස්තර කරන්න.", "වෘත්තීය විනය, ගෞරවය සහ සේවාලාභී අයිතිවාසිකම් පිළිබඳ විස්තර කර ඇත."],
-          ["සම්බාහන ප්‍රතිකාරයකට පෙර සේවාලාභියා ඇගයීම සහ සුදුසු ප්‍රතිකාර සැලැස්මක් සකස් කිරීම විස්තර කරන්න.", "සෞඛ්‍ය ඉතිහාසය, අවශ්‍යතා හඳුනා ගැනීම සහ ප්‍රතිකාර සැලැස්ම විස්තර කර ඇත."],
-          ["මාංශ පේශි තෙහෙට්ටුව හා වේදනාව සමනය කිරීමට සම්බාහන තෙරපි ක්‍රම දායක වන ආකාරය විස්තරාත්මකව ලියන්න.", "පේශි ලිහිල් කිරීම, රුධිර සංසරණය සහ ස්නායු සන්සුන් කිරීම විස්තර කර ඇත."],
-          ["සම්බාහන කාමරයක සනීපාරක්ෂාව, පිරිසිදුකම සහ ආරක්ෂිත පරිසරයක් පවත්වා ගැනීමේ ක්‍රියාමාර්ග විස්තර කරන්න.", "පිරිසිදු කිරීමේ ක්‍රම, උපකරණ සනීපාරක්ෂාව සහ ආරක්ෂිත පරිසරය විස්තර කර ඇත."],
-          ["සම්බාහන ප්‍රතිකාරයකින් පසු සේවාලාභියාට ලබා දෙන Post-Care උපදෙස් සහ ඒවායේ වැදගත්කම විස්තර කරන්න.", "ජලය පානය, විවේකය සහ පසු විපරම් උපදෙස් විස්තර කර ඇත."],
-          ["ශරීරයේ විවිධ කොටස් සම්බාහනය කිරීමේදී අනුගමනය කළ යුතු විශේෂ සැලකිලි විස්තර කරන්න.", "එක් එක් ශරීර කොටසේ සංවේදීතාව හා පීඩන පාලනය විස්තර කර ඇත."],
-          ["සාම්ප්‍රදායික තෙරපි දැනුම හා නවීන වෘත්තීය ප්‍රමිති ඒකාබද්ධ කර ගැනීමේ වැදගත්කම විස්තරාත්මකව ලියන්න.", "සාම්ප්‍රදායික දැනුමේ වටිනාකම සහ නවීන ආරක්ෂක ප්‍රමිති ඒකාබද්ධ කිරීම විස්තර කර ඇත."]
-        ]
-      : isSports
-      ? [
-          [`${cleanSub} පුහුණු වැඩසටහනක (Training Program) අරමුණු, සැලසුම්කරණය සහ ක්‍රියාත්මක කිරීම විස්තරාත්මකව ලියන්න.`, "පුහුණු අරමුණු, කාල සැලැස්ම, ව්‍යායාම පිළිවෙල සහ ඇගයීම විස්තර කර ඇත."],
-          [`ක්‍රීඩකයෙකුගේ ශාරීරික යෝග්‍යතා අංග (Cardio, Strength, Speed, Agility) වර්ධනය කිරීමේ ක්‍රමවේද විස්තර කරන්න.`, "එක් එක් යෝග්‍යතා අංගය සඳහා සුදුසු පුහුණු ක්‍රම සහ ප්‍රතිලාභ විස්තර කර ඇත."],
-          [`${cleanSub} ක්ෂේත්‍රයේ ක්‍රීඩා තුවාල වැළැක්වීම, ආරක්ෂාව සහ පුනරුත්ථාපනය (Rehabilitation) පිළිබඳ විස්තර කරන්න.`, "තුවාල අවදානම් හඳුනා ගැනීම, ආරක්ෂිත පියවර සහ යථා තත්ත්වයට පත් කිරීම විස්තර කර ඇත."],
-          [`ක්‍රීඩා කාර්යසාධනය ඉහළ නැංවීමට පෝෂණය, විවේකය සහ මානසික පුහුණුව දායක වන ආකාරය විස්තර කරන්න.`, "පෝෂණ අවශ්‍යතා, නින්ද/විවේකය සහ මානසික ඒකාග්‍රතාව විස්තර කර ඇත."],
-          [`${cleanSub} පුහුණුකරුවෙකුගේ භූමිකාව, නායකත්වය සහ ක්‍රීඩක විනය පවත්වා ගැනීම විස්තරාත්මකව ලියන්න.`, "පුහුණුකරුගේ වගකීම්, සන්නිවේදනය සහ විනයානුකූල පුහුණුව විස්තර කර ඇත."],
-          [`ක්‍රීඩා පරීක්ෂණ (Fitness Testing) සහ ප්‍රගති ඇගයීමේ වැදගත්කම හා ක්‍රියාවලිය විස්තර කරන්න.`, "පරීක්ෂණ මගින් ලැබෙන දත්ත, ප්‍රගතිය මැනීම සහ පුහුණුව සකස් කිරීම විස්තර කර ඇත."],
-          [`${cleanSub} හි Warm-up සහ Cool-down ක්‍රියාවලිවල ශරීර ක්‍රියාකාරී වැදගත්කම විස්තරාත්මකව ලියන්න.`, "පේශි, හෘද-ශ්වසන පද්ධතිය සහ සන්ධි මත ඇති වන බලපෑම් විස්තර කර ඇත."],
-          [`කණ්ඩායම් ක්‍රීඩා උපක්‍රම, සන්නිවේදනය සහ තරඟකාරී සූදානම පිළිබඳ විස්තරාත්මකව ලියන්න.`, "කණ්ඩායම් සම්බන්ධීකරණය, තරඟ සැලැස්ම සහ ක්‍රියාත්මක කිරීම විස්තර කර ඇත."],
-          [`දිගුකාලීන ක්‍රීඩක සංවර්ධනය (Long-Term Athlete Development) සඳහා අනුගමනය කළ යුතු මූලධර්ම ලියන්න.`, "වයස්/පුහුණු මට්ටම් අනුව ක්‍රමානුකූල වර්ධනය සහ ආරක්ෂාව විස්තර කර ඇත."],
-          [`විද්‍යාත්මක ක්‍රීඩා පුහුණුව හා සාම්ප්‍රදායික පුහුණු අත්දැකීම් ඒකාබද්ධ කිරීමේ වැදගත්කම ලියන්න.`, "නවීන ක්‍රීඩා විද්‍යා මූලධර්ම සහ ප්‍රායෝගික අත්දැකීම් ඒකාබද්ධ කිරීම විස්තර කර ඇත."]
-        ]
-      : [
-          [`${cleanSub} විෂයයේ මූලික න්‍යාය, ප්‍රායෝගික භාවිතය සහ වැදගත්කම විස්තරාත්මකව ලියන්න.`, `${cleanSub} විෂයයේ මූලික කරුණු, ප්‍රායෝගික භාවිතය සහ ප්‍රතිලාභ විස්තර කර ඇත.`],
-          [`${cleanSub} ආශ්‍රිත ක්‍රියාවලියක පියවරෙන් පියවර සැලැස්මක් සහ ක්‍රියාත්මක කිරීමේ ක්‍රමවේදය විස්තර කරන්න.`, `සැලසුම්කරණය, ක්‍රියාත්මක කිරීම සහ පාලනය විස්තර කර ඇත.`],
-          [`${cleanSub} ක්ෂේත්‍රයේ ආරක්ෂාව, ප්‍රමිති සහ ගුණාත්මකභාවය සහතික කරන ක්‍රියාමාර්ග විස්තර කරන්න.`, `ආරක්ෂක ප්‍රමිති, පරීක්ෂාව සහ ගුණාත්මක සහතිකය විස්තර කර ඇත.`],
-          [`${cleanSub} විෂයයෙහි ගැටලු විශ්ලේෂණය සහ ඵලදායී විසඳුම් ලබා දීමේ ක්‍රියාවලිය විස්තර කරන්න.`, `ගැටලු හඳුනා ගැනීම, විශ්ලේෂණය සහ විසඳුම් ක්‍රියාවලිය විස්තර කර ඇත.`],
-          [`${cleanSub} ක්ෂේත්‍රයේ වෘත්තීය ආචාර ධර්ම, වගකීම සහ සේවා ප්‍රමිති පිළිබඳ විස්තරාත්මකව ලියන්න.`, `වෘත්තීය ආචාර ධර්ම සහ සේවා ප්‍රමිති විස්තර කර ඇත.`],
-          [`${cleanSub} විෂයයෙහි පුහුණුව සහ ඇගයීම සිදු කරන ආකාරය විස්තරාත්මකව පැහැදිලි කරන්න.`, `පුහුණු ක්‍රමවේදය සහ ඇගයීම් නිර්ණායක විස්තර කර ඇත.`],
-          [`${cleanSub} ආශ්‍රිත ව්‍යාපෘතියක හෝ කාර්යයක සාර්ථකත්වයට බලපාන ප්‍රධාන සාධක විස්තර කරන්න.`, `සාර්ථකත්වයට බලපාන සාධක සහ කළමනාකරණය විස්තර කර ඇත.`],
-          [`${cleanSub} විෂයයෙහි නවීන ප්‍රවණතා සහ තාක්ෂණික දියුණුව භාවිත කිරීමේ වැදගත්කම ලියන්න.`, `නවීන ක්‍රමවේද සහ ප්‍රතිලාභ විස්තර කර ඇත.`],
-          [`${cleanSub} විෂයයෙහි වාර්තාකරණය, ලේඛනගත කිරීම සහ පසු විපරමේ වැදගත්කම විස්තර කරන්න.`, `වාර්තාකරණය සහ පසු විපරම් ක්‍රියාවලිය විස්තර කර ඇත.`],
-          [`${cleanSub} විෂය දැනුම වෘත්තීය ජීවිතයේදී සාර්ථකව යොදා ගැනීම සඳහා අනුගමනය කළ යුතු උපායමාර්ග ලියන්න.`, `වෘත්තීය භාවිතය සහ අඛණ්ඩ සංවර්ධනය විස්තර කර ඇත.`]
-        ];
-
-    for (let i = 0; i < 10; i++) {
-      out.push({ id: cleanSub.slice(0, 3).toUpperCase().replace(/[^A-Z0-9]/g, "S") + "-E2-" + (i + 1), subject: cleanSub, type: "ESSAY2", q: `[${cleanSub}] ${e2List[i][0]}`, ans: e2List[i][1] });
-      out.push({ id: cleanSub.slice(0, 3).toUpperCase().replace(/[^A-Z0-9]/g, "S") + "-E3-" + (i + 1), subject: cleanSub, type: "ESSAY3", q: `[${cleanSub}] ${e3List[i][0]}`, ans: e3List[i][1] });
-      out.push({ id: cleanSub.slice(0, 3).toUpperCase().replace(/[^A-Z0-9]/g, "S") + "-E5-" + (i + 1), subject: cleanSub, type: "ESSAY5", q: `[${cleanSub}] ${e5List[i][0]}`, ans: e5List[i][1] });
+    const e2 = [];
+    for (let i = 1; i <= e2Count; i++) {
+      if (isAnatomy && sentences.length === 0 && i <= ANATOMY_E2_10_SI.length) {
+        e2.push({ id: `E2_${sub}_${i}`, q: ANATOMY_E2_10_SI[i - 1].q });
+      } else {
+        const topic = sentences.length > 0 ? sentences[(i - 1) % sentences.length] : `${sub} කරුණ ${i}`;
+        e2.push({ id: `E2_${sub}_${i}`, q: `[${sub} - ලකුණු 2 #${i}] පහත කරුණ කෙටියෙන් පැහැදිලි කරන්න: ${topic} (ලකුණු 2)` });
+      }
     }
-    return out;
+
+    const e3 = [];
+    for (let i = 1; i <= e3Count; i++) {
+      if (isAnatomy && sentences.length === 0 && i <= ANATOMY_E3_10_SI.length) {
+        e3.push({ id: `E3_${sub}_${i}`, q: ANATOMY_E3_10_SI[i - 1].q });
+      } else {
+        const topic = sentences.length > 0 ? sentences[(i + 1) % sentences.length] : `${sub} ක්‍රියාවලිය ${i}`;
+        e3.push({ id: `E3_${sub}_${i}`, q: `[${sub} - ලකුණු 3 #${i}] ව්‍යුහය, ක්‍රියාකාරිත්වය සහ භාවිතය විස්තර කරන්න: ${topic} (ලකුණු 3)` });
+      }
+    }
+
+    const e5 = [];
+    for (let i = 1; i <= e5Count; i++) {
+      if (isAnatomy && sentences.length === 0 && i <= ANATOMY_E5_10_SI.length) {
+        e5.push({ id: `E5_${sub}_${i}`, q: ANATOMY_E5_10_SI[i - 1].q });
+      } else {
+        const topic = sentences.length > 0 ? sentences[(i + 3) % sentences.length] : `${sub} විස්තරාත්මක මාතෘකාව ${i}`;
+        e5.push({ id: `E5_${sub}_${i}`, q: `[${sub} - ලකුණු 5 #${i}] පහත මාතෘකාව පිළිබඳ සවිස්තරාත්මක රචනාවක් ලියන්න: ${topic} (ලකුණු 5)` });
+      }
+    }
+
+    return { mcq, e2, e3, e5 };
   }
 
-  function ensureSubjectHasQuestions(subjectName) {
-    const cleanSub = (subjectName || "").trim();
-    if (!cleanSub) return;
-    const existing = db.questions.filter(q => q.subject === cleanSub);
-    if (existing.length === 0) {
-      db.questions.push(...buildSubjectQuestionPack(cleanSub));
-      persist();
-    }
-  }
+  function defaultDb() {
+    const baseSubjects = ["Anatomy", "Ceylon Massage Therapy"];
+    const qBank = {
+      "Anatomy": buildSubjectQuestions("Anatomy", 50, 10, 10, 10, ""),
+      "Ceylon Massage Therapy": buildSubjectQuestions("Ceylon Massage Therapy", 50, 10, 10, 10, "")
+    };
 
-  function defaultAdminDb() {
     return {
       orgCode: ORG_CODE,
       campusTitle: ORG_CODE === "ITMI" ? "ITMI CAMPUS - SRI LANKA" : `${ORG_CODE} INSTITUTE`,
@@ -592,226 +465,126 @@
       mcqMins: 10,
       essayMins: 20,
       essayMode: "ONLINE",
-      subjects: ["Anatomy", "Ceylon Massage Therapy"],
-      questions: [...buildSubjectQuestionPack("Anatomy"), ...buildSubjectQuestionPack("Ceylon Massage Therapy")],
-      gallery: [],
+      subjects: baseSubjects,
+      questionBank: qBank,
       applicants: [],
       submissions: [],
       issuedPapers: {},
-      adminControls: {},
-      paperCounts: { mcq: 10, e2: 10, e3: 10, e5: 10 }
+      adminControls: {}
     };
   }
 
-  function getDb() {
+  function loadDb() {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultAdminDb();
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      const base = defaultDb();
+      const merged = Object.assign(base, parsed || {});
+      merged.questionBank = Object.assign({}, base.questionBank, (parsed && parsed.questionBank) || {});
+      return merged;
     } catch (e) {
-      return defaultAdminDb();
+      return defaultDb();
     }
   }
 
-  let db = getDb();
-  if (!db.driveScriptUrl) db.driveScriptUrl = DEFAULT_DRIVE_URL;
-  if (!db.issuedPapers) db.issuedPapers = {};
-  if (!db.adminControls) db.adminControls = {};
-  if (!Array.isArray(db.submissions)) db.submissions = [];
-  if (!Array.isArray(db.applicants)) db.applicants = [];
-  if (!Array.isArray(db.questions)) db.questions = [];
-  if (!Array.isArray(db.subjects) || db.subjects.length === 0) db.subjects = ["Anatomy", "Ceylon Massage Therapy"];
-  db.subjects.forEach(s => ensureSubjectHasQuestions(s));
+  let db = loadDb();
 
-  let latestPdfBatchIds = [];
-
-  function persist() {
+  function saveDb() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    } catch (err) {
-      if (Array.isArray(db.gallery) && db.gallery.length > 0) {
-        db.gallery = db.gallery.slice(-3);
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e2) {}
-      }
-    }
-  }
-
-  function syncToGoogleDriveScript(payloadObj) {
-    const targetUrl = db.driveScriptUrl || DEFAULT_DRIVE_URL;
-    if (!targetUrl) return;
-    const body = Object.assign({ orgCode: ORG_CODE }, payloadObj);
-    fetch(targetUrl, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    }).catch(() => {});
+    } catch (e) {}
   }
 
   function normalizeWaPhone(raw) {
-    let digits = (raw || "0784693750").replace(/[^0-9]/g, "");
+    let digits = (raw || db.phoneWa || "0784693750").replace(/[^0-9]/g, "");
     if (digits.startsWith("0")) digits = "94" + digits.slice(1);
     return digits;
   }
 
-  function generateInstituteLinks() {
-    const rawName = (document.getElementById("genOrgNameInput").value || "").trim();
-    if (!rawName) return alert("ආයතනයේ නම ඇතුළත් කරන්න.");
-    const slug = rawName.toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_|_$/g, "") || "ORG";
-    const baseDir = window.location.href.replace(/[^/]*$/, "");
-    const stuUrl = `${baseDir}index.html?org=${encodeURIComponent(slug)}`;
-    const admUrl = `${baseDir}admin.html?org=${encodeURIComponent(slug)}`;
+  function postRemote(payload) {
+    const url = (db.driveScriptUrl || DEFAULT_DRIVE_URL).trim();
+    if (!url) return;
+    const body = Object.assign({ orgCode: ORG_CODE }, payload);
+    const jsonStr = JSON.stringify(body);
 
-    document.getElementById("outStudentLink").value = stuUrl;
-    document.getElementById("outAdminLink").value = admUrl;
-    document.getElementById("generatedLinksOutput").style.display = "block";
+    fetch(url, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: jsonStr
+    }).catch(() => {});
+
+    try {
+      const formBody = new URLSearchParams();
+      formBody.append("org", ORG_CODE);
+      formBody.append("payload", jsonStr);
+      fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        body: formBody
+      }).catch(() => {});
+    } catch (e) {}
   }
 
-  function copyGeneratedLink(inputId) {
-    const el = document.getElementById(inputId);
-    el.select();
-    navigator.clipboard?.writeText(el.value).catch(() => {});
-    alert("✅ Link Copy කරන ලදී!");
-  }
-
-  function openGeneratedOrgAdmin() {
-    const admUrl = document.getElementById("outAdminLink").value;
-    if (admUrl) window.open(admUrl, "_blank");
-  }
-
-  async function syncFromRemoteAndRender() {
-    db = getDb();
-    const driveUrl = db.driveScriptUrl || DEFAULT_DRIVE_URL;
-    if (driveUrl) {
-      try {
-        const res = await fetch(`${driveUrl}?org=${encodeURIComponent(ORG_CODE)}`);
-        const json = await res.json();
-        if (json && json.ok) {
-          if (Array.isArray(json.applicants) && json.applicants.length > 0) {
-            const seenIds = new Set(db.applicants.map(a => String(a.id)));
-            json.applicants.forEach(a => {
-              if (!seenIds.has(String(a.id))) db.applicants.push(a);
-            });
-          }
-          if (Array.isArray(json.submissions) && json.submissions.length > 0) {
-            const seenTimes = new Set(db.submissions.map(s => `${s.studentName}|${s.time}`));
-            json.submissions.forEach(s => {
-              const key = `${s.studentName}|${s.time}`;
-              if (!seenTimes.has(key)) db.submissions.unshift(s);
-            });
-          }
-          if (json.controls) {
-            Object.keys(json.controls).forEach(code => {
-              db.adminControls[code] = Object.assign(db.adminControls[code] || {}, json.controls[code]);
-            });
-          }
-          persist();
-        }
-      } catch (e) {}
+  function unlockAdmin() {
+    db = loadDb();
+    const pin = (document.getElementById("adminPinInput").value || "").trim();
+    if (pin !== String(db.unlockPin || "1234")) {
+      return alert("❌ වැරදි PIN අංකය!");
     }
-    renderApplicantsAdm();
-    renderResultsAdm();
+    document.getElementById("adminPinScreen").style.display = "none";
+    document.getElementById("adminWorkspace").style.display = "block";
+    populateConfigForm();
+    renderAllAdmin();
+    syncFromRemoteAndRender(false);
   }
 
-  function openAdmSec(secId, btn) {
-    db = getDb();
-    document.querySelectorAll(".adm-section").forEach(s => s.classList.remove("active"));
-    document.querySelectorAll(".menu-btn").forEach(b => b.classList.remove("active"));
+  function switchAdminTab(secId, btn) {
+    document.querySelectorAll(".section-box").forEach(s => s.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
     document.getElementById(secId).classList.add("active");
     if (btn) btn.classList.add("active");
-    syncFromRemoteAndRender();
+    renderAllAdmin();
   }
 
-  function checkPin() {
-    if (document.getElementById("pinInput").value.trim() === (db.unlockPin || "1234")) {
-      document.getElementById("pinGate").style.display = "none";
-      document.getElementById("adminMain").style.display = "block";
-      initAdminUI();
-    } else {
-      alert("❌ වැරදි PIN! (Default: 1234)");
-    }
+  function syncSubjectSelectors(selectedSub) {
+    if (!selectedSub) return;
+    const genSel = document.getElementById("genSubject");
+    const bankSel = document.getElementById("bankSubjectSelect");
+    if (genSel) genSel.value = selectedSub;
+    if (bankSel) bankSel.value = selectedSub;
+    renderQuestionBankEditor();
   }
 
-  function initAdminUI() {
-    document.title = `Admin Panel (${ORG_CODE})`;
-    document.getElementById("hdrOrgBadge").innerText = ORG_CODE;
-    document.getElementById("hdrStuLink").href = `index.html?org=${encodeURIComponent(ORG_CODE)}`;
-
-    document.getElementById("admProfName").value = db.profileName || "";
-    document.getElementById("admProfRole").value = db.profileRole || "";
-    document.getElementById("admProfBio").value = db.profileBio || "";
-    document.getElementById("admProfPreview").src = db.profilePhoto || "https://via.placeholder.com/150?text=ORG";
-
-    document.getElementById("admCampusTitle").value = db.campusTitle;
-    document.getElementById("admCampusAbout").value = db.campusAbout;
-    document.getElementById("admPhoneWa").value = db.phoneWa;
-    document.getElementById("admDriveUrl").value = db.driveScriptUrl || DEFAULT_DRIVE_URL;
-    document.getElementById("admPin").value = db.unlockPin;
-
-    document.getElementById("inpMcqMins").value = db.mcqMins;
-    document.getElementById("inpEssayMins").value = db.essayMins;
-    document.getElementById("pMcq").value = db.paperCounts.mcq;
-    document.getElementById("pE2").value = db.paperCounts.e2;
-    document.getElementById("pE3").value = db.paperCounts.e3;
-    document.getElementById("pE5").value = db.paperCounts.e5;
-
-    document.getElementById("admSubSelect").innerHTML = db.subjects.map(s => `<option value="${s}">${s}</option>`).join("");
-    pickMode(db.essayMode || "ONLINE");
-    renderGalleryAdm();
-    refreshQuestionsPanel();
-    updateMarksLine();
-    syncFromRemoteAndRender();
+  function populateConfigForm() {
+    document.getElementById("hdrTitle").innerText = `${db.campusTitle} - ADMIN PANEL (${ORG_CODE})`;
+    document.getElementById("cfgCampusTitle").value = db.campusTitle || "";
+    document.getElementById("cfgPhoneWa").value = db.phoneWa || "";
+    document.getElementById("cfgProfileName").value = db.profileName || "";
+    document.getElementById("cfgProfileRole").value = db.profileRole || "";
+    document.getElementById("cfgProfileBio").value = db.profileBio || "";
+    document.getElementById("cfgCampusAbout").value = db.campusAbout || "";
+    document.getElementById("cfgUnlockPin").value = db.unlockPin || "1234";
+    document.getElementById("cfgDriveUrl").value = db.driveScriptUrl || DEFAULT_DRIVE_URL;
+    document.getElementById("cfgMcqMins").value = db.mcqMins || 10;
+    document.getElementById("cfgEssayMins").value = db.essayMins || 20;
   }
 
-  function compressImageFile(file, maxSize, callback) {
-    const reader = new FileReader();
-    reader.onload = ev => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        let w = img.width;
-        let h = img.height;
-        if (w > h && w > maxSize) {
-          h = Math.round((h * maxSize) / w);
-          w = maxSize;
-        } else if (h >= w && h > maxSize) {
-          w = Math.round((w * maxSize) / h);
-          h = maxSize;
-        }
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, w, h);
-        callback(canvas.toDataURL("image/jpeg", 0.78));
-      };
-      img.onerror = () => callback(ev.target.result);
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
+  function saveAdminConfig() {
+    db = loadDb();
+    db.campusTitle = document.getElementById("cfgCampusTitle").value.trim() || db.campusTitle;
+    db.phoneWa = document.getElementById("cfgPhoneWa").value.trim() || db.phoneWa;
+    db.profileName = document.getElementById("cfgProfileName").value.trim() || db.profileName;
+    db.profileRole = document.getElementById("cfgProfileRole").value.trim() || db.profileRole;
+    db.profileBio = document.getElementById("cfgProfileBio").value.trim() || db.profileBio;
+    db.campusAbout = document.getElementById("cfgCampusAbout").value.trim() || db.campusAbout;
+    db.unlockPin = document.getElementById("cfgUnlockPin").value.trim() || "1234";
+    db.driveScriptUrl = document.getElementById("cfgDriveUrl").value.trim() || DEFAULT_DRIVE_URL;
+    db.mcqMins = parseInt(document.getElementById("cfgMcqMins").value, 10) || 10;
+    db.essayMins = parseInt(document.getElementById("cfgEssayMins").value, 10) || 20;
+    saveDb();
+    populateConfigForm();
 
-  function updateAdmProfPhoto(e) {
-    const f = e.target.files && e.target.files[0];
-    if (!f) return;
-    compressImageFile(f, 240, dataUrl => {
-      db.profilePhoto = dataUrl;
-      document.getElementById("admProfPreview").src = dataUrl;
-      document.getElementById("profPhotoStatus").innerText = "✅ Photo සකසන ලදී (Save ඔබන්න)";
-      persist();
-    });
-  }
-
-  function saveProfileAll() {
-    db.profileName = document.getElementById("admProfName").value.trim() || db.profileName;
-    db.profileRole = document.getElementById("admProfRole").value.trim() || db.profileRole;
-    db.profileBio = document.getElementById("admProfBio").value.trim() || db.profileBio;
-    db.campusTitle = document.getElementById("admCampusTitle").value.trim() || db.campusTitle;
-    db.campusAbout = document.getElementById("admCampusAbout").value.trim() || db.campusAbout;
-    db.phoneWa = document.getElementById("admPhoneWa").value.trim() || db.phoneWa;
-    db.driveScriptUrl = document.getElementById("admDriveUrl").value.trim() || DEFAULT_DRIVE_URL;
-    db.unlockPin = document.getElementById("admPin").value.trim() || "1234";
-    db.profilePhoto = document.getElementById("admProfPreview").src || db.profilePhoto;
-    persist();
-
-    syncToGoogleDriveScript({
+    postRemote({
       type: "ORG_PROFILE",
       profile: {
         campusTitle: db.campusTitle,
@@ -819,505 +592,393 @@
         profileName: db.profileName,
         profileRole: db.profileRole,
         profileBio: db.profileBio,
-        profilePhoto: db.profilePhoto.length < 180000 ? db.profilePhoto : "",
+        profilePhoto: db.profilePhoto,
         phoneWa: db.phoneWa
       }
     });
 
-    document.getElementById("profPhotoStatus").innerText = "✅ Profile Save විය!";
     alert("✅ Profile & Settings Save විය!");
   }
 
-  function uploadGallery(e) {
-    Array.from(e.target.files).forEach(file => {
-      compressImageFile(file, 500, dataUrl => {
-        db.gallery.push(dataUrl);
-        persist();
-        renderGalleryAdm();
-      });
-    });
-  }
-
-  function renderGalleryAdm() {
-    document.getElementById("admGalleryGrid").innerHTML = db.gallery.map((src, i) => `
-      <div class="gallery-tile">
-        <img src="${src}" alt="Gallery">
-        <button type="button" class="btn btn-red" style="position:absolute; top:4px; right:4px; margin:0; padding:2px 6px;" onclick="delGallery(${i})">✖</button>
-      </div>
-    `).join("");
-  }
-
-  function delGallery(i) { db.gallery.splice(i, 1); persist(); renderGalleryAdm(); }
-
-  function addSubject() {
-    const inp = document.getElementById("newSubInput");
-    const s = (inp.value || "").trim();
-    if (!s) return alert("විෂයයේ නම ලියන්න.");
-    if (!db.subjects.includes(s)) {
-      db.subjects.push(s);
+  function addSubjectItem() {
+    const val = (document.getElementById("newSubjectInput").value || "").trim();
+    if (!val) return;
+    db = loadDb();
+    if (!db.subjects.includes(val)) {
+      db.subjects.push(val);
+      if (!db.questionBank[val]) {
+        db.questionBank[val] = buildSubjectQuestions(val, 50, 10, 10, 10, "");
+      }
+      saveDb();
     }
-    ensureSubjectHasQuestions(s);
-    persist();
-    const sel = document.getElementById("admSubSelect");
-    sel.innerHTML = db.subjects.map(x => `<option value="${x}">${x}</option>`).join("");
-    sel.value = s;
-    inp.value = "";
-    refreshQuestionsPanel();
-    alert(`✅ "${s}" විෂය සහ ප්‍රශ්න 80 (MCQ 50 + Essay 30) සාදන ලදී!`);
+    document.getElementById("newSubjectInput").value = "";
+    renderAllAdmin();
+    syncSubjectSelectors(val);
   }
 
-  function switchQPanel(m) {
-    document.getElementById("panelListQ").style.display = m === "INCLUDED" ? "block" : "none";
-    document.getElementById("panelAddQ").style.display = m === "ADD_NEW" ? "block" : "none";
-    refreshQuestionsPanel();
-  }
+  async function handlePdfOrTextUpload(inputEl) {
+    const file = inputEl && inputEl.files && inputEl.files[0];
+    if (!file) return;
 
-  function toggleQForm() {
-    const t = document.getElementById("qTypeSel").value;
-    document.getElementById("mcqInputsDiv").style.display = t === "MCQ" ? "block" : "none";
-    document.getElementById("essayAnsDiv").style.display = t !== "MCQ" ? "block" : "none";
-  }
-
-  function resetQForm() {
-    document.getElementById("editingQId").value = "";
-    document.getElementById("qTextInp").value = "";
-    document.getElementById("o0").value = "";
-    document.getElementById("o1").value = "";
-    document.getElementById("o2").value = "";
-    document.getElementById("o3").value = "";
-    document.getElementById("essayAnsInp").value = "";
-  }
-
-  function editQuestion(id) {
-    const item = db.questions.find(q => q.id === id);
-    if (!item) return;
-    switchQPanel("ADD_NEW");
-    document.getElementById("editingQId").value = item.id;
-    document.getElementById("qTypeSel").value = item.type;
-    toggleQForm();
-    document.getElementById("qTextInp").value = item.q;
-    if (item.type === "MCQ") {
-      document.getElementById("o0").value = (item.opts && item.opts[0]) || "";
-      document.getElementById("o1").value = (item.opts && item.opts[1]) || "";
-      document.getElementById("o2").value = (item.opts && item.opts[2]) || "";
-      document.getElementById("o3").value = (item.opts && item.opts[3]) || "";
-      document.getElementById("rightIdxSel").value = String(item.ans || 0);
-    } else {
-      document.getElementById("essayAnsInp").value = item.ans || "";
-    }
-  }
-
-  function saveNewQ() {
-    const sub = document.getElementById("admSubSelect").value;
-    const type = document.getElementById("qTypeSel").value;
-    const qText = document.getElementById("qTextInp").value.trim();
-    const editId = document.getElementById("editingQId").value;
-    if (!qText) return alert("ප්‍රශ්නය ලියන්න.");
-
-    const updatedObj = type === "MCQ"
-      ? {
-          id: editId || ("Q-" + Date.now()),
-          subject: sub,
-          type: "MCQ",
-          q: qText,
-          opts: [
-            document.getElementById("o0").value || "Option 1",
-            document.getElementById("o1").value || "Option 2",
-            document.getElementById("o2").value || "Option 3",
-            document.getElementById("o3").value || "Option 4"
-          ],
-          ans: parseInt(document.getElementById("rightIdxSel").value) || 0
-        }
-      : {
-          id: editId || ("Q-" + Date.now()),
-          subject: sub,
-          type,
-          q: qText,
-          ans: document.getElementById("essayAnsInp").value.trim() || "(පිළිතුරක් නැත)"
-        };
-
-    if (editId) {
-      db.questions = db.questions.map(q => q.id === editId ? updatedObj : q);
-    } else {
-      db.questions.push(updatedObj);
-    }
-    persist();
-    resetQForm();
-    refreshQuestionsPanel();
-    switchQPanel("INCLUDED");
-    alert("✅ ප්‍රශ්නය Save විය!");
-  }
-
-  function refreshQuestionsPanel() {
-    const sel = document.getElementById("admSubSelect");
-    const sub = sel.value || db.subjects[0] || "Anatomy";
-    ensureSubjectHasQuestions(sub);
-    document.getElementById("lblAddSub").innerText = sub;
-    document.getElementById("lblListSub").innerText = sub;
-
-    const items = db.questions.filter(q => q.subject === sub);
-    const mcqs = items.filter(q => q.type === "MCQ");
-    const essays = items.filter(q => q.type !== "MCQ");
-    document.getElementById("cntMcq").innerText = mcqs.length;
-    document.getElementById("cntEssay").innerText = essays.length;
-
-    document.getElementById("listMcqBox").innerHTML = mcqs.map((q, i) => `
-      <div class="sub-item">
-        <div style="display:flex; justify-content:space-between; gap:6px;">
-          <span style="font-size:0.85rem;"><b>${i + 1}.</b> ${q.q}</span>
-          <div style="display:flex; gap:4px;">
-            <button type="button" class="btn btn-blue" style="margin:0; padding:2px 7px;" onclick="editQuestion('${q.id}')">Edit</button>
-            <button type="button" class="btn btn-red" style="margin:0; padding:2px 7px;" onclick="delQ('${q.id}')">✖</button>
-          </div>
-        </div>
-        <div class="ans-box"><b>හරි පිළිතුර:</b> (${(q.ans || 0) + 1}) ${(q.opts && q.opts[q.ans || 0]) || ""}</div>
-      </div>
-    `).join("");
-
-    document.getElementById("listEssayBox").innerHTML = essays.map((q, i) => `
-      <div class="sub-item">
-        <div style="display:flex; justify-content:space-between; gap:6px;">
-          <span style="font-size:0.85rem;"><b>[${q.type}] ${i + 1}.</b> ${q.q}</span>
-          <div style="display:flex; gap:4px;">
-            <button type="button" class="btn btn-blue" style="margin:0; padding:2px 7px;" onclick="editQuestion('${q.id}')">Edit</button>
-            <button type="button" class="btn btn-red" style="margin:0; padding:2px 7px;" onclick="delQ('${q.id}')">✖</button>
-          </div>
-        </div>
-        <div class="ans-box"><b>පිළිතුර:</b>\n${q.ans || "(පිළිතුරක් නැත)"}</div>
-      </div>
-    `).join("");
-
-    renderPdfAutoReviewBox();
-  }
-
-  function delQ(id) {
-    db.questions = db.questions.filter(q => q.id !== id);
-    latestPdfBatchIds = latestPdfBatchIds.filter(x => x !== id);
-    persist();
-    refreshQuestionsPanel();
-  }
-
-  function renderPdfAutoReviewBox() {
-    const sub = document.getElementById("admSubSelect").value;
-    const batchItems = db.questions.filter(q => q.subject === sub && latestPdfBatchIds.includes(q.id));
-    const box = document.getElementById("pdfAutoReviewBox");
-    if (!batchItems.length) {
-      box.style.display = "none";
-      return;
-    }
-    box.style.display = "block";
-    document.getElementById("pdfReviewSubName").innerText = `${sub} (${batchItems.length} ප්‍රශ්න)`;
-    document.getElementById("pdfAutoReviewList").innerHTML = batchItems.map((q, idx) => `
-      <div class="sub-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <span style="font-size:0.84rem;"><b>${idx + 1}. [${q.type}]</b> ${q.q}</span>
-        <button type="button" class="btn btn-red" style="margin:0; padding:2px 7px;" onclick="delQ('${q.id}')">✖ Delete</button>
-      </div>
-    `).join("");
-  }
-
-  function clearAutoPdfBatch() {
-    db.questions = db.questions.filter(q => !latestPdfBatchIds.includes(q.id));
-    latestPdfBatchIds = [];
-    persist();
-    refreshQuestionsPanel();
-  }
-
-  async function autoGenFromPdfForSubject() {
-    const file = document.getElementById("pdfFileInput").files[0];
-    if (!file) return alert("PDF file එකක් තෝරන්න.");
-    const sub = document.getElementById("admSubSelect").value;
-    const wantMcq = Math.min(500, Math.max(0, parseInt(document.getElementById("pdfMcqCount").value) || 0));
-    const wantE2 = Math.max(0, parseInt(document.getElementById("pdfE2Count").value) || 0);
-    const wantE3 = Math.max(0, parseInt(document.getElementById("pdfE3Count").value) || 0);
-    const wantE5 = Math.max(0, parseInt(document.getElementById("pdfE5Count").value) || 0);
+    const statusEl = document.getElementById("qBankStatusText");
+    const notesArea = document.getElementById("sourceNotesText");
+    statusEl.innerText = `⏳ File කියවමින් පවතී: ${file.name}...`;
 
     try {
-      const buf = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-      let txt = "";
-      for (let p = 1; p <= pdf.numPages; p++) {
-        const pg = await pdf.getPage(p);
-        const c = await pg.getTextContent();
-        txt += c.items.map(it => it.str).join(" ") + "\n";
+      if (file.name.toLowerCase().endsWith(".pdf")) {
+        if (!window.pdfjsLib) {
+          throw new Error("PDF reader library loaded නොවුණා; text paste කරන්න.");
+        }
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+        const arrayBuf = await file.arrayBuffer();
+        const pdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuf }).promise;
+        let fullText = "";
+        for (let p = 1; p <= pdfDoc.numPages; p++) {
+          const page = await pdfDoc.getPage(p);
+          const content = await page.getTextContent();
+          const pageStr = content.items.map(it => it.str || "").join(" ");
+          fullText += pageStr + "\n";
+        }
+        notesArea.value = fullText.trim();
+        statusEl.innerText = `✅ PDF (${pdfDoc.numPages} pages) කියවන ලදී! දැන් 'Auto Generate MCQ + 2, 3, 5 Essay' ඔබන්න.`;
+      } else {
+        const textContent = await file.text();
+        notesArea.value = textContent.trim();
+        statusEl.innerText = `✅ File (${file.name}) load විය! දැන් 'Auto Generate MCQ + 2, 3, 5 Essay' ඔබන්න.`;
       }
-      const lines = txt.split(/[.!?。\n]+/).map(s => s.trim()).filter(s => s.length > 10);
-      const basePool = lines.length ? lines : [`${sub} PDF Topic`];
-      latestPdfBatchIds = [];
+    } catch (err) {
+      statusEl.innerText = `⚠️ ${err.message || err}`;
+    }
+  }
 
-      for (let m = 0; m < wantMcq; m++) {
-        const sn = basePool[m % basePool.length];
-        const qId = "PM-" + Date.now() + "-" + m;
-        latestPdfBatchIds.push(qId);
-        db.questions.push({
-          id: qId,
-          subject: sub,
-          type: "MCQ",
-          q: `[${sub}] "${sn.slice(0, 85)}" පිළිබඳ නිවැරදි ප්‍රකාශය කුමක්ද?`,
-          opts: ["නිවැරදි ප්‍රකාශය", "විකල්පය 2", "විකල්පය 3", "විකල්පය 4"],
-          ans: 0
-        });
+  function autoGenerateFromSourceOrAnatomy() {
+    db = loadDb();
+    const sub = document.getElementById("bankSubjectSelect").value || (db.subjects && db.subjects[0]) || "Anatomy";
+    const mcqCount = Math.max(1, parseInt(document.getElementById("customMcqCount").value, 10) || 50);
+    const e2Count = Math.max(0, parseInt(document.getElementById("customE2Count").value, 10) || 0);
+    const e3Count = Math.max(0, parseInt(document.getElementById("customE3Count").value, 10) || 0);
+    const e5Count = Math.max(0, parseInt(document.getElementById("customE5Count").value, 10) || 0);
+    const srcText = (document.getElementById("sourceNotesText").value || "").trim();
+
+    if (!db.questionBank) db.questionBank = {};
+    db.questionBank[sub] = buildSubjectQuestions(sub, mcqCount, e2Count, e3Count, e5Count, srcText);
+    saveDb();
+
+    const totalEssay = e2Count + e3Count + e5Count;
+    document.getElementById("qBankStatusText").innerText =
+      `✅ ${sub} සඳහා MCQ ${mcqCount} + Essay ${totalEssay} (ලකුණු 2: ${e2Count}, ලකුණු 3: ${e3Count}, ලකුණු 5: ${e5Count}) සිංහලෙන් auto හැදිණි!`;
+    renderQuestionBankEditor();
+  }
+
+  function saveEditedQuestionBank() {
+    db = loadDb();
+    const sub = document.getElementById("bankSubjectSelect").value || (db.subjects && db.subjects[0]) || "Anatomy";
+    if (!db.questionBank || !db.questionBank[sub]) {
+      db.questionBank = db.questionBank || {};
+      db.questionBank[sub] = buildSubjectQuestions(sub, 50, 10, 10, 10, "");
+    }
+    const bank = db.questionBank[sub];
+
+    (bank.mcq || []).forEach((q, idx) => {
+      const qEl = document.getElementById(`edit_mcq_q_${idx}`);
+      if (qEl) q.q = qEl.value;
+      for (let o = 0; o < 4; o++) {
+        const oEl = document.getElementById(`edit_mcq_o_${idx}_${o}`);
+        if (oEl) q.opts[o] = oEl.value;
       }
+      const aEl = document.getElementById(`edit_mcq_a_${idx}`);
+      if (aEl) q.ans = parseInt(aEl.value, 10) || 0;
+    });
 
-      const essaySpecs = [
-        { count: wantE2, type: "ESSAY2", ans: "1) ප්‍රධාන කරුණ 1.\n2) ප්‍රධාන කරුණ 2." },
-        { count: wantE3, type: "ESSAY3", ans: "1) කරුණ 1.\n2) කරුණ 2.\n3) කරුණ 3." },
-        { count: wantE5, type: "ESSAY5", ans: "විස්තරාත්මක පිළිතුර." }
-      ];
+    ["e2", "e3", "e5"].forEach(grpKey => {
+      (bank[grpKey] || []).forEach((item, idx) => {
+        const el = document.getElementById(`edit_${grpKey}_${idx}`);
+        if (el) item.q = el.value;
+      });
+    });
 
-      essaySpecs.forEach(sp => {
-        for (let e = 0; e < sp.count; e++) {
-          const sn = basePool[(wantMcq + e) % basePool.length];
-          const qId = "PE-" + sp.type + "-" + Date.now() + "-" + e;
-          latestPdfBatchIds.push(qId);
-          db.questions.push({
-            id: qId,
-            subject: sub,
-            type: sp.type,
-            q: `[${sub}] "${sn.slice(0, 80)}" පිළිබඳව පිළිතුරු ලියන්න.`,
-            ans: sp.ans
+    saveDb();
+    alert(`✅ ${sub} MCQ & Essay ප්‍රශ්න සුරැකුණා!`);
+  }
+
+  function renderQuestionBankEditor() {
+    db = loadDb();
+    const sub = document.getElementById("bankSubjectSelect").value || (db.subjects && db.subjects[0]) || "Anatomy";
+    if (!db.questionBank || !db.questionBank[sub]) {
+      db.questionBank = db.questionBank || {};
+      db.questionBank[sub] = buildSubjectQuestions(sub, 50, 10, 10, 10, "");
+      saveDb();
+    }
+
+    const bank = db.questionBank[sub];
+    document.getElementById("mcqEditorList").innerHTML = (bank.mcq || []).map((q, idx) => `
+      <div class="q-item-box">
+        <label>MCQ ${idx + 1}:</label>
+        <input type="text" id="edit_mcq_q_${idx}" value="${(q.q || "").replace(/"/g, "&quot;")}">
+        <div class="grid-2" style="margin-top:6px;">
+          ${[0, 1, 2, 3].map(o => `
+            <input type="text" id="edit_mcq_o_${idx}_${o}" value="${((q.opts && q.opts[o]) || "").replace(/"/g, "&quot;")}" placeholder="පිළිතුර ${o + 1}">
+          `).join("")}
+        </div>
+        <label>නිවැරදි පිළිතුර:</label>
+        <select id="edit_mcq_a_${idx}">
+          <option value="0" ${q.ans === 0 ? "selected" : ""}>පිළිතුර 1</option>
+          <option value="1" ${q.ans === 1 ? "selected" : ""}>පිළිතුර 2</option>
+          <option value="2" ${q.ans === 2 ? "selected" : ""}>පිළිතුර 3</option>
+          <option value="3" ${q.ans === 3 ? "selected" : ""}>පිළිතුර 4</option>
+        </select>
+      </div>
+    `).join("");
+
+    const sections = [
+      { key: "e2", label: "ලකුණු 2 Essay" },
+      { key: "e3", label: "ලකුණු 3 Essay" },
+      { key: "e5", label: "ලකුණු 5 Essay" }
+    ];
+    let eHtml = "";
+    sections.forEach(sec => {
+      const arr = bank[sec.key] || [];
+      if (arr.length > 0) {
+        eHtml += `<h4>${sec.label} (${arr.length})</h4>`;
+        eHtml += arr.map((item, idx) => `
+          <div class="q-item-box">
+            <label>${sec.label} #${idx + 1}:</label>
+            <input type="text" id="edit_${sec.key}_${idx}" value="${(item.q || "").replace(/"/g, "&quot;")}">
+          </div>
+        `).join("");
+      }
+    });
+    document.getElementById("essayEditorList").innerHTML = eHtml || `<p>Essay ප්‍රශ්න නැත.</p>`;
+  }
+
+  function createAndSendPaperLinkFor(stuName, subject, paperName, targetWaRaw) {
+    db = loadDb();
+    if (!stuName) return alert("ශිෂ්‍යයාගේ නම ඇතුළත් කරන්න.");
+
+    if (!db.questionBank || !db.questionBank[subject]) {
+      db.questionBank = db.questionBank || {};
+      db.questionBank[subject] = buildSubjectQuestions(subject, 50, 10, 10, 10, "");
+      saveDb();
+    }
+    const qSet = db.questionBank[subject];
+
+    const code = "P" + Math.floor(100000 + Math.random() * 900000);
+    const paperObj = {
+      paperCode: code,
+      studentName: stuName,
+      paperName: paperName || `${subject} විභාග ප්‍රශ්න පත්‍රය`,
+      subject,
+      mcq: qSet.mcq,
+      e2: qSet.e2,
+      e3: qSet.e3,
+      e5: qSet.e5
+    };
+
+    if (!db.issuedPapers) db.issuedPapers = {};
+    db.issuedPapers[code] = paperObj;
+    saveDb();
+
+    postRemote({
+      type: "PAPER_LINK",
+      paperCode: code,
+      paper: paperObj
+    });
+
+    const baseUrl = window.location.href.replace(/admin\.html.*$/i, "index.html").split("?")[0];
+    const link = `${baseUrl}?org=${encodeURIComponent(ORG_CODE)}&paper=${encodeURIComponent(code)}`;
+    document.getElementById("generatedLinkBox").innerHTML =
+      `Paper Link (${stuName} - ${subject}): <a href="${link}" target="_blank">${link}</a>`;
+
+    const phone = normalizeWaPhone(targetWaRaw || db.phoneWa);
+    const msg = `*${db.campusTitle} (${ORG_CODE})*\nආයුබෝවන් *${stuName}*,\nඔබගේ *${subject}* විභාග Paper Link එක:\n${link}`;
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+  }
+
+  function generateStudentPaperLink() {
+    const stuName = (document.getElementById("genStuName").value || "").trim();
+    const paperName = (document.getElementById("genPaperName").value || "විභාග ප්‍රශ්න පත්‍රය").trim();
+    const subject = document.getElementById("genSubject").value || "Anatomy";
+    createAndSendPaperLinkFor(stuName, subject, paperName, db.phoneWa);
+  }
+
+  function sendUnlockCodeToStudent(code, stuName) {
+    db = loadDb();
+    const autoCode = String(Math.floor(1000 + Math.random() * 9000));
+    if (!db.adminControls) db.adminControls = {};
+    db.adminControls[code] = Object.assign({}, db.adminControls[code] || {}, {
+      unlockCode: autoCode,
+      isLocked: true,
+      allowUnlock: false
+    });
+    saveDb();
+    postRemote({ type: "LOCK_STATE", paperCode: code, control: db.adminControls[code] });
+
+    const phone = normalizeWaPhone(db.phoneWa);
+    const msg = `*${db.campusTitle} (${ORG_CODE})*\nආයුබෝවන් *${stuName}*,\nඔබගේ Link එක Unlock කිරීමේ අංකය: *${autoCode}*\nමෙම අංකය Link එකේ ටයිප් කර Options දෙකෙන් එකක් තෝරන්න.`;
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+  }
+
+  function clearAllApplicants() {
+    if (!confirm("Register වූ ළමුන්ගේ local list එක හිස් කරන්නද?")) return;
+    db = loadDb();
+    db.applicants = [];
+    saveDb();
+    renderAllAdmin();
+  }
+
+  async function syncFromRemoteAndRender(showNotice = false) {
+    db = loadDb();
+    const url = (db.driveScriptUrl || DEFAULT_DRIVE_URL).trim();
+    if (!url) return renderAllAdmin();
+
+    try {
+      const res = await fetch(`${url}?org=${encodeURIComponent(ORG_CODE)}&_t=${Date.now()}`);
+      const json = await res.json();
+      if (json && json.ok) {
+        if (Array.isArray(json.applicants)) {
+          const mergedApps = [...json.applicants, ...(db.applicants || [])];
+          const seen = new Set();
+          db.applicants = mergedApps.filter(a => {
+            const key = String(a.id || `${a.name}_${a.applyDate}_${a.whatsapp}`);
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
           });
         }
-      });
-
-      persist();
-      refreshQuestionsPanel();
-      document.getElementById("pdfStatusMsg").innerText = `✅ "${sub}" විෂය ඇතුළත Auto MCQ ${wantMcq} සහ Essay ${wantE2 + wantE3 + wantE5} සාදන ලදී!`;
-    } catch (err) {
-      alert("PDF කියවීමේදී ගැටලුවක් ඇති විය.");
+        if (Array.isArray(json.submissions)) {
+          const mergedSubs = [...json.submissions, ...(db.submissions || [])];
+          const seenSub = new Set();
+          db.submissions = mergedSubs.filter(s => {
+            const key = `${s.paperCode || ""}_${s.studentName || ""}_${s.time || ""}_${s.score || ""}`;
+            if (seenSub.has(key)) return false;
+            seenSub.add(key);
+            return true;
+          });
+        }
+        if (json.controls && typeof json.controls === "object") {
+          db.adminControls = Object.assign({}, json.controls, db.adminControls || {});
+        }
+        if (json.profile && typeof json.profile === "object") {
+          db.campusTitle = json.profile.campusTitle || db.campusTitle;
+          db.campusAbout = json.profile.campusAbout || db.campusAbout;
+          db.profileName = json.profile.profileName || db.profileName;
+          db.profileRole = json.profile.profileRole || db.profileRole;
+          db.profileBio = json.profile.profileBio || db.profileBio;
+          db.phoneWa = json.profile.phoneWa || db.phoneWa;
+        }
+        saveDb();
+        populateConfigForm();
+        renderAllAdmin();
+        if (showNotice) {
+          alert(`✅ Sync සම්පූර්ණයි! අයදුම්කරුවන්: ${(db.applicants || []).length} | Submissions: ${(db.submissions || []).length}`);
+        }
+      }
+    } catch (e) {
+      renderAllAdmin();
+      if (showNotice) {
+        alert("⚠️ Sync කරන අතරතුර ගැටලුවක් ආවා — Apps Script Access 'Anyone' ලෙස තිබේදැයි බලන්න.");
+      }
     }
   }
 
-  function pickMode(mode) {
-    db.essayMode = mode; persist();
-    document.getElementById("bModeOnline").className = mode === "ONLINE" ? "btn btn-blue" : "btn btn-gray";
-    document.getElementById("bModeManual").className = mode === "MANUAL_PDF" ? "btn btn-blue" : "btn btn-gray";
-    document.getElementById("bModeVideo").className = mode === "VIDEO_SUBMISSION" ? "btn btn-blue" : "btn btn-gray";
-  }
+  function renderAllAdmin() {
+    db = loadDb();
+    const subOpts = (db.subjects || []).map(s => `<option value="${s}">${s}</option>`).join("");
+    const prevGenSub = document.getElementById("genSubject").value;
+    const prevBankSub = document.getElementById("bankSubjectSelect").value;
+    document.getElementById("genSubject").innerHTML = subOpts;
+    document.getElementById("bankSubjectSelect").innerHTML = subOpts;
+    if (prevGenSub && (db.subjects || []).includes(prevGenSub)) document.getElementById("genSubject").value = prevGenSub;
+    if (prevBankSub && (db.subjects || []).includes(prevBankSub)) document.getElementById("bankSubjectSelect").value = prevBankSub;
 
-  function saveExamRules() {
-    db.mcqMins = parseInt(document.getElementById("inpMcqMins").value) || 10;
-    db.essayMins = parseInt(document.getElementById("inpEssayMins").value) || 20;
-    db.paperCounts = {
-      e2: Math.max(0, parseInt(document.getElementById("pE2").value) || 0),
-      e3: Math.max(0, parseInt(document.getElementById("pE3").value) || 0),
-      e5: Math.max(0, parseInt(document.getElementById("pE5").value) || 0),
-      mcq: Math.min(500, Math.max(0, parseInt(document.getElementById("pMcq").value) || 0))
-    };
-    persist(); updateMarksLine(); renderApplicantsAdm();
-    alert("✅ Timers, Mode & Counts Save විය!");
-  }
+    document.getElementById("subjectsListView").innerHTML = (db.subjects || []).map(s => `<span class="badge badge-ok" style="margin:3px;">${s}</span>`).join("");
+    renderQuestionBankEditor();
 
-  function updateMarksLine() {
-    const c = db.paperCounts;
-    const eMarks = (c.e2 * 2) + (c.e3 * 3) + (c.e5 * 5);
-    document.getElementById("marksInfoLine").innerText = `2 Marks: ${c.e2} | 3 Marks: ${c.e3} | 5 Marks: ${c.e5} | Essay ලකුණු: ${eMarks} | MCQ: ${c.mcq}`;
-  }
-
-  function shuffleArr(arr) {
-    const c = [...arr];
-    for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
-    return c;
-  }
-
-  function buildPaperPayload(studentName, subject) {
-    ensureSubjectHasQuestions(subject);
-    const pool = db.questions.filter(q => q.subject === subject);
-    return {
-      studentName,
-      subject,
-      paperName: `${subject} Examination Paper`,
-      e2: shuffleArr(pool.filter(q => q.type === "ESSAY2")).slice(0, db.paperCounts.e2),
-      e3: shuffleArr(pool.filter(q => q.type === "ESSAY3")).slice(0, db.paperCounts.e3),
-      e5: shuffleArr(pool.filter(q => q.type === "ESSAY5")).slice(0, db.paperCounts.e5),
-      mcq: shuffleArr(pool.filter(q => q.type === "MCQ")).slice(0, db.paperCounts.mcq)
-    };
-  }
-
-  function renderCleanPaperHtml(sample) {
-    let html = `
-      <div style="text-align:center; border-bottom:2px solid #0f172a; padding-bottom:6px; margin-bottom:10px;">
-        <h2 style="margin:0; color:#0f172a;">${db.campusTitle}</h2>
-        <p style="margin:2px 0; font-weight:bold;">${sample.subject} — ${sample.paperName}</p>
-        <p style="margin:2px 0; font-size:0.84rem;"><b>කාලය (Time):</b> MCQ විනාඩි ${db.mcqMins} | Essay විනාඩි ${db.essayMins}</p>
-      </div>
-    `;
-
-    if (sample.e2.length) {
-      html += `<h4 style="margin:8px 0 4px; color:#0f172a; border-bottom:1px solid #94a3b8;">2 Marks Questions</h4>`;
-      html += sample.e2.map((q, i) => `<div class="paper-q-block"><b>${i + 1}.</b> ${q.q}</div>`).join("");
-    }
-    if (sample.e3.length) {
-      html += `<h4 style="margin:8px 0 4px; color:#0f172a; border-bottom:1px solid #94a3b8;">3 Marks Questions</h4>`;
-      html += sample.e3.map((q, i) => `<div class="paper-q-block"><b>${i + 1}.</b> ${q.q}</div>`).join("");
-    }
-    if (sample.e5.length) {
-      html += `<h4 style="margin:8px 0 4px; color:#0f172a; border-bottom:1px solid #94a3b8;">5 Marks Questions</h4>`;
-      html += sample.e5.map((q, i) => `<div class="paper-q-block"><b>${i + 1}.</b> ${q.q}</div>`).join("");
-    }
-    if (sample.mcq.length) {
-      html += `<h4 style="margin:8px 0 4px; color:#0f172a; border-bottom:1px solid #94a3b8;">MCQ Questions</h4>`;
-      html += sample.mcq.map((q, i) => `
-        <div class="paper-q-block">
-          <b>${i + 1}.</b> ${q.q}
-          <ol class="paper-mcq-opts">
-            ${(q.opts || []).map(o => `<li>${o}</li>`).join("")}
-          </ol>
-        </div>
-      `).join("");
+    const apps = db.applicants || [];
+    if (!apps.length) {
+      document.getElementById("applicantsTableWrap").innerHTML = `<p>අයදුම්කරුවන් නැත.</p>`;
+    } else {
+      document.getElementById("applicantsTableWrap").innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>නම</th>
+              <th>WhatsApp</th>
+              <th>විෂය</th>
+              <th>දිනය</th>
+              <th>Paper Link & Lock</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${apps.map((a, idx) => {
+              const safeName = (a.name || "Student").replace(/'/g, "");
+              const safeSub = (a.subject || "Anatomy").replace(/'/g, "");
+              const safeWa = (a.whatsapp || "").replace(/'/g, "");
+              const paperEntry = Object.values(db.issuedPapers || {}).find(p => p.studentName === a.name);
+              const pCode = paperEntry ? paperEntry.paperCode : `STU_${idx + 1}`;
+              return `
+                <tr>
+                  <td>${idx + 1}</td>
+                  <td><b>${a.name || "-"}</b></td>
+                  <td>${a.whatsapp || "-"}</td>
+                  <td>${a.subject || "-"}</td>
+                  <td>${a.applyDate || a.time || "-"}</td>
+                  <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-gold" style="margin:0; padding:5px 9px;" onclick="createAndSendPaperLinkFor('${safeName}', '${safeSub}', '${safeSub} විභාග ප්‍රශ්න පත්‍රය', '${safeWa}')">
+                      🔗 Link යවන්න
+                    </button>
+                    <button type="button" class="btn btn-wa" style="margin:0; padding:5px 9px;" onclick="sendUnlockCodeToStudent('${pCode}', '${safeName}')">
+                      📲 Unlock අංකය
+                    </button>
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
     }
 
-    return html;
-  }
-
-  function previewPaperBeforeLink() {
-    const sub = document.getElementById("admSubSelect").value || "Anatomy";
-    const sample = buildPaperPayload("Sample Student", sub);
-    const box = document.getElementById("printableExamPaper");
-    box.style.display = "block";
-    box.innerHTML = renderCleanPaperHtml(sample);
-  }
-
-  function downloadQuestionPaperPdf() {
-    previewPaperBeforeLink();
-    const prevTitle = document.title;
-    const sub = document.getElementById("admSubSelect").value || "Anatomy";
-    document.title = `${db.campusTitle.replace(/\s+/g, "_")}_${sub}_Paper_A4`;
-    setTimeout(() => {
-      window.print();
-      document.title = prevTitle;
-    }, 150);
-  }
-
-  function getOrCreateShortLink(app) {
-    const existingCode = Object.keys(db.issuedPapers).find(k =>
-      db.issuedPapers[k].studentName === app.name && db.issuedPapers[k].subject === app.subject
-    );
-    const code = existingCode || ("P" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase());
-    if (!existingCode) {
-      const obj = buildPaperPayload(app.name, app.subject);
-      db.issuedPapers[code] = obj;
-      persist();
-      syncToGoogleDriveScript({ type: "PAPER_LINK", paperCode: code, paper: obj });
+    const subs = db.submissions || [];
+    if (!subs.length) {
+      document.getElementById("resultsTableWrap").innerHTML = `<p>Submissions නැත.</p>`;
+    } else {
+      document.getElementById("resultsTableWrap").innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>ශිෂ්‍යයා</th>
+              <th>විෂය</th>
+              <th>Paper</th>
+              <th>MCQ Score</th>
+              <th>Status</th>
+              <th>වේලාව</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${subs.map((s, idx) => `
+              <tr>
+                <td>${idx + 1}</td>
+                <td><b>${s.studentName || "-"}</b></td>
+                <td>${s.subject || "-"}</td>
+                <td>${s.paperName || "-"}</td>
+                <td><b>${s.score || "0 / 0"}</b></td>
+                <td><span class="badge ${String(s.status || "").includes("Blocked") ? "badge-lock" : "badge-ok"}">${s.status || "Submitted"}</span></td>
+                <td>${s.time || "-"}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
     }
-    const base = window.location.href.replace(/admin\.html.*$/i, "index.html").split("?")[0].split("#")[0];
-    return { code, url: `${base}?org=${encodeURIComponent(ORG_CODE)}&paper=${code}` };
   }
 
-  function sendUnlockCodeViaWa(code, wa, name) {
-    db = getDb();
-    const randomCode = String(Math.floor(1000 + Math.random() * 9000));
-    const inp = document.getElementById(`codeInp_${code}`);
-    const chosenCode = (inp && inp.value.trim()) ? inp.value.trim() : randomCode;
-    if (inp) inp.value = chosenCode;
-
-    db.adminControls[code] = Object.assign(db.adminControls[code] || {}, {
-      unlockCode: chosenCode
-    });
-    persist();
-    syncToGoogleDriveScript({ type: "LOCK_STATE", paperCode: code, control: db.adminControls[code] });
-
-    const target = normalizeWaPhone(wa || db.phoneWa);
-    const msg = `*${db.campusTitle} (${ORG_CODE})*\nආයුබෝවන් *${name}*,\nඔබගේ Link එක Unlock කිරීමේ අංකය: *${chosenCode}*\nමෙම අංකය Link එකේ ටයිප් කර Options දෙකෙන් එකක් තෝරන්න.`;
-    window.open(`https://wa.me/${target}?text=${encodeURIComponent(msg)}`, "_blank");
-  }
-
-  function adminAllowLock(code) {
-    db = getDb();
-    db.adminControls[code] = Object.assign(db.adminControls[code] || {}, {
-      isLocked: false,
-      allowUnlock: true,
-      reAttemptGrant: false
-    });
-    persist();
-    syncToGoogleDriveScript({ type: "LOCK_STATE", paperCode: code, control: db.adminControls[code] });
-    renderApplicantsAdm();
-    alert("✅ Lock එක Allow කරන ලදී!");
-  }
-
-  function adminGrantReAttempt(code) {
-    db = getDb();
-    db.adminControls[code] = Object.assign(db.adminControls[code] || {}, {
-      isLocked: false,
-      allowUnlock: true,
-      reAttemptGrant: true
-    });
-    persist();
-    syncToGoogleDriveScript({ type: "LOCK_STATE", paperCode: code, control: db.adminControls[code] });
-    renderApplicantsAdm();
-    alert("✅ නැවත අවස්ථාව (Re-Attempt) ලබා දෙන ලදී!");
-  }
-
-  function deleteApplicant(idx) {
-    if (!confirm("මෙම අයදුම්කරු Delete කරන්නද?")) return;
-    db = getDb();
-    db.applicants.splice(idx, 1);
-    persist();
-    renderApplicantsAdm();
-  }
-
-  function renderApplicantsAdm() {
-    db = getDb();
-    const sorted = [...(db.applicants || [])].sort((a, b) => String(b.applyDate || "").localeCompare(String(a.applyDate || "")));
-    document.getElementById("applicantsListBox").innerHTML = sorted.length === 0
-      ? "<p>අයදුම්කරුවන් නැත.</p>"
-      : sorted.map((app) => {
-          const realIdx = db.applicants.findIndex(x => String(x.id) === String(app.id) && x.name === app.name);
-          const { code, url } = getOrCreateShortLink(app);
-          const ctrl = (db.adminControls && db.adminControls[code]) || {};
-          const statusBadge = ctrl.isLocked
-            ? `<span style="color:#dc2626; font-weight:bold;">🚨 BLOCKED</span>`
-            : `<span style="color:#059669; font-weight:bold;">Active</span>`;
-          const dateLabel = app.applyDate || app.time || "-";
-          return `
-            <div class="sub-item">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                <div>
-                  <b>${app.name}</b> | විෂය: <b>${app.subject}</b> | 📅 දිනය: <b>${dateLabel}</b> | 📞 ${app.whatsapp || "-"} | ${statusBadge}
-                </div>
-                <button type="button" class="btn btn-red" style="margin:0; padding:4px 9px;" onclick="deleteApplicant(${realIdx})">🗑️ Delete</button>
-              </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; align-items:center;">
-                <button type="button" class="btn btn-wa" style="margin:0; padding:5px 10px;" onclick="sendWa('${app.whatsapp}', '${app.name}', '${encodeURIComponent(url)}')">📲 WhatsApp Short Link</button>
-                <input type="text" id="codeInp_${code}" value="${ctrl.unlockCode || ""}" placeholder="Unlock අංකය" style="width:120px; padding:5px 8px;">
-                <button type="button" class="btn btn-gold" style="margin:0; padding:5px 10px;" onclick="sendUnlockCodeViaWa('${code}', '${app.whatsapp}', '${app.name}')">🔑 අංකය යවන්න</button>
-                <button type="button" class="btn btn-blue" style="margin:0; padding:5px 10px;" onclick="adminAllowLock('${code}')">🔓 Allow Lock</button>
-                <button type="button" class="btn btn-gray" style="margin:0; padding:5px 10px;" onclick="adminGrantReAttempt('${code}')">🔁 Re-Attempt</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-  }
-
-  function sendWa(wa, name, enc) {
-    const url = decodeURIComponent(enc);
-    const target = normalizeWaPhone(wa || db.phoneWa);
-    const msg = `*${db.campusTitle} (${ORG_CODE})*\nආයුබෝවන් *${name}*,\nඔබගේ Exam Paper Link එක:\n${url}`;
-    window.open(`https://wa.me/${target}?text=${encodeURIComponent(msg)}`, "_blank");
-  }
-
-  function renderResultsAdm() {
-    db = getDb();
-    const list = Array.isArray(db.submissions) ? db.submissions : [];
-    document.getElementById("resultsListBox").innerHTML = list.length === 0
-      ? "<p>ප්‍රතිඵල නැත.</p>"
-      : list.map((s, idx) => {
-          const essayEntries = Object.entries(s.essays || {});
-          const essayText = essayEntries.length
-            ? `<div class="ans-box"><b>උත්තර පත්තරය (Essay Answers):</b>\n${essayEntries.map(([k, v], i) => `${i + 1}) ${v || "-"}`).join("\n")}</div>`
-            : "";
-          const mcqEntries = Object.entries(s.mcqAnswers || {});
-          const mcqText = mcqEntries.length
-            ? `<div class="ans-box"><b>MCQ Selections:</b> ${mcqEntries.map(([k, v], i) => `Q${i + 1}:Opt${Number(v) + 1}`).join(" | ")}</div>`
-            : "";
-          return `
-            <div class="sub-item">
-              <div><b>${idx + 1}. ${s.studentName || "-"}</b> | විෂය: <b>${s.subject || "-"}</b> | MCQ Score: <b>${s.score || "0 / 0"}</b> | ${s.status || "-"} (${s.time || "-"})</div>
-              ${mcqText}
-              ${essayText}
-            </div>
-          `;
-        }).join("");
-  }
+  document.getElementById("loginOrgBadge").innerText = ORG_CODE;
+  populateConfigForm();
 </script>
 </body>
 </html>
