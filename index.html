@@ -133,7 +133,7 @@
 
   @page { size: A4; margin: 12mm; }
   @media print {
-    header, .top-nav, .no-print, footer, #mcqStageArea, #essayStageArea, #scoreOutputBox { display: none !important; }
+    header, .top-nav, .no-print, footer, #mcqStageArea, #essayStageArea, #scoreOutputBox, #reviewBeforeSubmitBox { display: none !important; }
     .section-box { box-shadow: none; border: none; padding: 0; }
     body { background: #fff; margin: 0; padding: 0; }
     .pdf-output-sheet { display: block !important; border: none !important; padding: 0 !important; margin: 0 !important; font-size: 0.82rem; }
@@ -239,9 +239,12 @@
     <div id="mcqStageArea"></div>
     <div id="essayStageArea" style="display:none;"></div>
 
+    <div id="reviewBeforeSubmitBox" class="card no-print" style="display:none; background:#eff6ff; border-color:#3b82f6;"></div>
+
     <div id="scoreOutputBox" class="card" style="display:none; background:#f0fdf4; border-color:#22c55e;"></div>
 
     <div class="no-print" style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-blue" onclick="toggleReviewBeforeSubmit()">🔍 Submit කිරීමට පෙර Preview & අඩුපාඩු බලන්න</button>
       <button type="button" class="btn btn-wa" onclick="submitStudentPaper(false, false)">✅ Paper Submit කරන්න</button>
       <button type="button" class="btn btn-gold" onclick="downloadEssayPdf()">📄 Essay PDF Download (Single A4)</button>
       <button type="button" class="btn btn-blue" onclick="sendWhatsAppForwardNotice()">📲 WhatsApp වෙත යවන්න</button>
@@ -274,20 +277,10 @@
     </button>
 
     <div style="margin-top:14px; text-align:left; background:#7f1d1d; padding:12px; border-radius:10px;">
-      <label style="color:#fde047; margin-top:0;">WhatsApp හරහා එවූ අංකය ටයිප් කරන්න (හෝ කෙලින්ම Options ගන්න):</label>
+      <label style="color:#fde047; margin-top:0;">Admin WhatsApp හරහා එවූ Code අංකය ඇතුළත් කරන්න:</label>
       <input type="text" id="waUnlockCodeInput" inputmode="numeric" autocomplete="off" autocorrect="off" placeholder="Admin එවූ අංකය" style="color:#111; background:#fff;">
-      <button type="button" class="btn btn-gold" style="width:100%; justify-content:center;" onclick="verifyWaUnlockCode()">
-        ✅ අංකය තහවුරු කර Options ගන්න
-      </button>
-    </div>
-
-    <div id="waTwoOptionsBox" style="display:none; margin-top:12px; background:#064e3b; padding:12px; border-radius:10px;">
-      <p style="margin:0 0 8px; font-weight:bold; color:#a7f3d0;">🔓 විකල්ප දෙකෙන් එකක් තෝරන්න:</p>
-      <button type="button" class="btn btn-blue" style="width:100%; justify-content:center;" onclick="chooseUnlockOption('CONTINUE')">
-        ▶️ Option 1: එතැන් සිට ඉදිරියට කරගෙන යන්න
-      </button>
-      <button type="button" class="btn btn-gold" style="width:100%; justify-content:center;" onclick="chooseUnlockOption('REATTEMPT')">
-        🔁 Option 2: නැවත අවස්ථාව (Re-Attempt) ලබා ගන්න
+      <button type="button" class="btn btn-gold" style="width:100%; justify-content:center;" onclick="applyCodeAndAdminDecision()">
+        ✅ Code ඇතුළත් කර ඉදිරියට යන්න
       </button>
     </div>
   </div>
@@ -439,7 +432,6 @@
   function showLockScreen() {
     lockedFlag = true;
     document.getElementById("lockedNameDisp").innerText = (paperData && paperData.studentName) || "Student";
-    document.getElementById("waTwoOptionsBox").style.display = "none";
     document.getElementById("lockOverlay").style.display = "flex";
     const inp = document.getElementById("waUnlockCodeInput");
     if (inp) {
@@ -448,56 +440,51 @@
     }
   }
 
-  function verifyWaUnlockCode() {
+  function applyCodeAndAdminDecision() {
     stored = getDb();
     const inp = document.getElementById("waUnlockCodeInput");
     const entered = (inp ? inp.value : "").trim();
     const ctrl = (currentPaperCode && stored.adminControls && stored.adminControls[currentPaperCode]) || {};
     const expectedCode = String(ctrl.unlockCode || "").trim();
 
-    if (expectedCode && entered && entered !== expectedCode) {
-      return alert("❌ වැරදි අංකය! WhatsApp හරහා එවූ අංකය ටයිප් කරන්න.");
+    if (expectedCode && entered !== expectedCode) {
+      return alert("❌ වැරදි Code අංකය! Admin WhatsApp හරහා එවූ අංකය ඇතුළත් කරන්න.");
     }
-    document.getElementById("waTwoOptionsBox").style.display = "block";
-    alert("✅ Options දෙක පහළින් පෙන්වයි — එකක් තෝරන්න.");
-  }
 
-  function chooseUnlockOption(optType) {
-    stored = getDb();
-    if (optType === "CONTINUE") {
-      lockedFlag = false;
-      touchCount = 0;
-      if (currentPaperCode) {
-        stored.adminControls[currentPaperCode] = Object.assign(stored.adminControls[currentPaperCode] || {}, {
-          isLocked: false,
-          allowUnlock: true,
-          unlockCode: ""
-        });
-      }
-      saveLocal();
-      syncToGoogleDriveScript({ type: "LOCK_STATE", paperCode: currentPaperCode, control: stored.adminControls[currentPaperCode] });
-      document.getElementById("lockOverlay").style.display = "none";
-      document.getElementById("alertWarningBanner").innerText = "✅ Option 1 තෝරා ගන්නා ලදී — ඉදිරියට කරගෙන යන්න.";
-    } else if (optType === "REATTEMPT") {
-      lockedFlag = false;
+    if (ctrl.isLocked && !ctrl.allowUnlock) {
+      return alert("🔒 Admin විසින් තවම Unlock කර නැහැ (Block කර ඇත).");
+    }
+
+    lockedFlag = false;
+    touchCount = 0;
+
+    if (ctrl.unlockMode === "REATTEMPT" || ctrl.reAttemptGrant) {
       essayExpired = false;
-      touchCount = 0;
       pickedMcq = {};
       visitedMcq = {};
       typedEssay = {};
       currentMcqIdx = 0;
-      if (currentPaperCode) {
-        stored.adminControls[currentPaperCode] = Object.assign(stored.adminControls[currentPaperCode] || {}, {
-          isLocked: false,
-          allowUnlock: true,
-          reAttemptGrant: true,
-          unlockCode: ""
-        });
-      }
+      stored.adminControls[currentPaperCode] = Object.assign({}, ctrl, {
+        isLocked: false,
+        allowUnlock: true,
+        reAttemptGrant: false,
+        unlockCode: ""
+      });
       saveLocal();
       syncToGoogleDriveScript({ type: "LOCK_STATE", paperCode: currentPaperCode, control: stored.adminControls[currentPaperCode] });
       document.getElementById("lockOverlay").style.display = "none";
-      document.getElementById("alertWarningBanner").innerText = "✅ Option 2 (Re-Attempt) ලබා දෙන ලදී.";
+      document.getElementById("alertWarningBanner").innerText = "✅ Admin තීරණය පරිදි මුල සිට නැවත අවස්ථාව ලබා දෙන ලදී.";
+      renderPaperOnly();
+    } else {
+      stored.adminControls[currentPaperCode] = Object.assign({}, ctrl, {
+        isLocked: false,
+        allowUnlock: true,
+        unlockCode: ""
+      });
+      saveLocal();
+      syncToGoogleDriveScript({ type: "LOCK_STATE", paperCode: currentPaperCode, control: stored.adminControls[currentPaperCode] });
+      document.getElementById("lockOverlay").style.display = "none";
+      document.getElementById("alertWarningBanner").innerText = "✅ Admin තීරණය පරිදි එතැන් සිට ඉදිරියට කරගෙන යන්න.";
       renderPaperOnly();
     }
   }
@@ -510,17 +497,6 @@
 
     if (ctrl.isLocked && !ctrl.allowUnlock && !ctrl.reAttemptGrant) {
       showLockScreen();
-      return;
-    }
-
-    if (ctrl.reAttemptGrant) {
-      essayExpired = false;
-      lockedFlag = false;
-      touchCount = 0;
-      document.getElementById("lockOverlay").style.display = "none";
-      document.getElementById("alertWarningBanner").innerText = "✅ Admin විසින් නැවත අවස්ථාව (Re-Attempt) ලබා දී ඇත.";
-      stored.adminControls[currentPaperCode].reAttemptGrant = false;
-      saveLocal();
     }
   }
 
@@ -546,6 +522,10 @@
     }
 
     if (paperData) {
+      if (paperData.essayMode) {
+        stored.essayMode = paperData.essayMode;
+        saveLocal();
+      }
       document.getElementById("normalNav").style.display = "none";
       document.querySelectorAll(".section-box").forEach(b => b.classList.remove("active"));
       document.getElementById("sec-paper").classList.add("active");
@@ -666,6 +646,8 @@
     document.getElementById("mcqStartNotice").style.display = mcqStarted ? "none" : "block";
     updateMcqCountsAndCommand();
 
+    const activeMode = (paperData && paperData.essayMode) || stored.essayMode || "ONLINE";
+
     const mcqs = paperData.mcq || [];
     if (mcqs.length > 0) {
       if (currentMcqIdx >= mcqs.length) currentMcqIdx = 0;
@@ -711,16 +693,16 @@
 
     let essayHtml = `<h3>කොටස B — Essay ප්‍රශ්න (${paperData.subject})</h3>`;
     const groups = [
-      { title: "2 Marks Questions", items: paperData.e2 || [], markLabel: "2 Marks" },
-      { title: "3 Marks Questions", items: paperData.e3 || [], markLabel: "3 Marks" },
-      { title: "5 Marks Questions", items: paperData.e5 || [], markLabel: "5 Marks" }
+      { title: "ලකුණු 2 Essay ප්‍රශ්න", items: paperData.e2 || [], markLabel: "ලකුණු 2" },
+      { title: "ලකුණු 3 Essay ප්‍රශ්න", items: paperData.e3 || [], markLabel: "ලකුණු 3" },
+      { title: "ලකුණු 5 Essay ප්‍රශ්න", items: paperData.e5 || [], markLabel: "ලකුණු 5" }
     ];
 
     groups.forEach(grp => {
       if (grp.items.length > 0) {
         essayHtml += `<h4>${grp.title}</h4>`;
         essayHtml += grp.items.map((e, i) => {
-          if (stored.essayMode === "MANUAL_PDF") {
+          if (activeMode === "MANUAL_PDF") {
             return `<div class="card"><b>${i + 1}. ${e.q} [${grp.markLabel}]</b><div class="paper-lines"></div></div>`;
           }
           return `
@@ -736,6 +718,39 @@
     });
 
     document.getElementById("essayStageArea").innerHTML = essayHtml;
+  }
+
+  function toggleReviewBeforeSubmit() {
+    if (!paperData) return;
+    const box = document.getElementById("reviewBeforeSubmitBox");
+    if (box.style.display === "block") {
+      box.style.display = "none";
+      return;
+    }
+
+    const mcqs = paperData.mcq || [];
+    const mcqSummary = mcqs.map((q, idx) => {
+      const p = pickedMcq[q.id];
+      const chosenTxt = p !== undefined ? `<b>${p + 1}. ${(q.opts && q.opts[p]) || ""}</b>` : `<span style="color:#b45309; font-weight:bold;">(පිළිතුරු දී නැත)</span>`;
+      return `<div style="margin-bottom:5px;">${idx + 1}. ${q.q} → ${chosenTxt} <button type="button" class="btn btn-gray" style="margin:0 0 0 6px; padding:2px 7px; font-size:0.78rem;" onclick="jumpToMcq(${idx}); document.getElementById('mcqStageArea').style.display='block'; document.getElementById('reviewBeforeSubmitBox').style.display='none';">✏️ හදන්න</button></div>`;
+    }).join("");
+
+    const allE = [...(paperData.e2 || []), ...(paperData.e3 || []), ...(paperData.e5 || [])];
+    const essaySummary = allE.map((eq, idx) => {
+      const txt = (typedEssay[eq.id] || "").trim();
+      return `<div style="margin-bottom:6px;"><b>${idx + 1}. ${eq.q}</b><br><span style="color:#334155;">${txt || "(පිළිතුරු ලියා නැත)"}</span></div>`;
+    }).join("");
+
+    box.innerHTML = `
+      <h3 style="margin-top:0; color:#1d4ed8;">🔍 Submit කිරීමට පෙර පිළිතුරු Preview & අඩුපාඩු</h3>
+      <p>අඩුපාඩු ඇත්නම් ඉහත ප්‍රශ්න වලට ගොස් හදාගන්න — සියල්ල හරි නම් පහළින් <b>Paper Submit කරන්න</b> ඔබන්න.</p>
+      <h4>MCQ පිළිතුරු (${mcqs.length})</h4>
+      ${mcqSummary || "<p>MCQ නැත.</p>"}
+      <h4>Essay පිළිතුරු (${allE.length})</h4>
+      ${essaySummary || "<p>Essay නැත.</p>"}
+      <button type="button" class="btn btn-wa" onclick="submitStudentPaper(false, false)">✅ සියල්ල හරි — දැන් Submit කරන්න</button>
+    `;
+    box.style.display = "block";
   }
 
   function runMcqTimer() {
@@ -855,7 +870,7 @@
       score: scoreStr,
       mcqAnswers: pickedMcq,
       status: autoBlocked ? "Blocked & Auto-Submitted" : (autoTimeUp ? "Time Up Auto-Submitted" : "Submitted"),
-      essayMode: stored.essayMode,
+      essayMode: paperData.essayMode || stored.essayMode,
       essays: typedEssay,
       time: new Date().toLocaleString()
     };
@@ -865,6 +880,7 @@
     saveLocal();
     syncToGoogleDriveScript(record);
 
+    document.getElementById("reviewBeforeSubmitBox").style.display = "none";
     const box = document.getElementById("scoreOutputBox");
     box.style.display = "block";
     box.innerHTML = `<b>✅ ${paperData.studentName}</b> (${paperData.subject}) — ඔබගේ පිළිතුරු සාර්ථකව Submit කරන ලදී. ප්‍රතිඵල Admin විසින් පරීක්ෂා කරනු ඇත.`;
@@ -880,9 +896,9 @@
     document.getElementById("sheetStudentDisp").innerText = paperData.studentName;
 
     const groups = [
-      { title: "2 Marks Questions", items: paperData.e2 || [] },
-      { title: "3 Marks Questions", items: paperData.e3 || [] },
-      { title: "5 Marks Questions", items: paperData.e5 || [] }
+      { title: "ලකුණු 2 Essay ප්‍රශ්න", items: paperData.e2 || [] },
+      { title: "ලකුණු 3 Essay ප්‍රශ්න", items: paperData.e3 || [] },
+      { title: "ලකුණු 5 Essay ප්‍රශ්න", items: paperData.e5 || [] }
     ];
 
     let html = "";
