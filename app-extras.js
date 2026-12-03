@@ -2,7 +2,7 @@ window.ITMI_EXTRAS = (function () {
   const MASTER_OWNER_KEY = "ITMI_MASTER_OWNER_SURANGA";
   const MASTER_OWNER_NAME = "M. A. SURANGA";
 
-  // ඔබේ browser/session එකේ පමණක් Master mode enable කරන්න console හෝ admin හරහා:
+  // ඔබේ browser එකේ පමණක් Master owner enable කිරීමට:
   // localStorage.setItem("ITMI_MASTER_OWNER_SURANGA", "M. A. SURANGA")
   function isMasterSuranga() {
     try {
@@ -13,10 +13,35 @@ window.ITMI_EXTRAS = (function () {
     }
   }
 
-  function applyOrgLinkRestriction() {
-    const allowed = isMasterSuranga();
-    document.querySelectorAll("[data-org-generator='true'], .org-link-builder, #orgGeneratorBox").forEach(el => {
-      el.style.display = allowed ? "" : "none";
+  function hideNonMasterOrgGenerators() {
+    if (isMasterSuranga()) return;
+
+    const selectors = [
+      "[data-org-generator='true']",
+      ".org-link-builder",
+      "#orgGeneratorBox",
+      "#orgCodeInput",
+      "#openOrgAdminBtn",
+      "#copyStudentLinkBtn"
+    ];
+
+    document.querySelectorAll(selectors.join(",")).forEach(el => {
+      const card = el.closest("div[style*='border'], section, .card, .box") || el;
+      card.style.display = "none";
+      card.setAttribute("aria-hidden", "true");
+    });
+
+    document.querySelectorAll("div, section").forEach(el => {
+      if (el.children.length > 0 && el.children.length <= 8) {
+        const txt = (el.innerText || "").trim();
+        if (
+          txt.includes("වෙනත් ආයතන (Org) Link Generator") ||
+          (txt.includes("ආයතන කේතය (Org Code") && txt.includes("Student Portal Link Copy"))
+        ) {
+          el.style.display = "none";
+          el.setAttribute("aria-hidden", "true");
+        }
+      }
     });
   }
 
@@ -71,11 +96,18 @@ window.ITMI_EXTRAS = (function () {
     window.open(waUrl, "_blank", "noopener");
   }
 
-  document.addEventListener("DOMContentLoaded", applyOrgLinkRestriction);
+  function initExtras() {
+    hideNonMasterOrgGenerators();
+    setTimeout(hideNonMasterOrgGenerators, 300);
+    setTimeout(hideNonMasterOrgGenerators, 1000);
+  }
+
+  document.addEventListener("DOMContentLoaded", initExtras);
+  window.addEventListener("load", initExtras);
 
   return {
     isMasterSuranga,
-    applyOrgLinkRestriction,
+    hideNonMasterOrgGenerators,
     shareApplicationPdfToWhatsApp
   };
 })();
