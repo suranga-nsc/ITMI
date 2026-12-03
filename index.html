@@ -107,8 +107,8 @@
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn btn-wa" onclick="submitExamApplication()">✅ අයදුම්පත Submit කරන්න</button>
-        <button type="button" class="btn btn-gold" id="examAppPdfBtn" style="display:none;" onclick="openApplicationPdfAndWhatsApp(lastAppliedStudent, 'EXAM')">📄 PDF Slip & WhatsApp යවන්න</button>
-        <button type="button" class="btn btn-blue" id="sendApplyWaBtn" style="display:none;" onclick="sendApplicationWhatsAppToAdmin()">📲 Admin WhatsApp වෙත Apply Message යවන්න</button>
+        <button type="button" class="btn btn-gold" id="examAppPdfBtn" style="display:none;" onclick="downloadApplicationPdfFile(lastAppliedStudent, 'EXAM')">📄 PDF නැවත Download කරන්න</button>
+        <button type="button" class="btn btn-blue" id="sendApplyWaBtn" style="display:none;" onclick="sendApplicationWhatsAppToAdmin()">📲 WhatsApp යවන්න</button>
       </div>
     </div>
   </div>
@@ -135,9 +135,9 @@
       <div id="saDynamicFieldsContainer" class="grid-2"></div>
       <label>අමතර විස්තර / සටහන්:</label><textarea id="saExtraNotes" rows="2" placeholder="අමතර තොරතුරු ඇත්නම් මෙහි ලියන්න..."></textarea>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-wa" onclick="submitSchoolApplication()">✅ School Application Submit & WhatsApp යවන්න</button>
-        <button type="button" class="btn btn-gold" id="schoolAppPdfBtn" style="display:none;" onclick="openApplicationPdfAndWhatsApp(lastSchoolApp, 'SCHOOL')">📄 Application PDF & WhatsApp</button>
-        <button type="button" class="btn btn-blue" id="resendSchoolWaBtn" style="display:none;" onclick="sendSchoolAppWhatsAppToAdmin()">📲 නැවත Admin WhatsApp වෙත යවන්න</button>
+        <button type="button" class="btn btn-wa" onclick="submitSchoolApplication()">✅ School Application Submit කරන්න</button>
+        <button type="button" class="btn btn-gold" id="schoolAppPdfBtn" style="display:none;" onclick="downloadApplicationPdfFile(lastSchoolApp, 'SCHOOL')">📄 PDF නැවත Download කරන්න</button>
+        <button type="button" class="btn btn-blue" id="resendSchoolWaBtn" style="display:none;" onclick="sendSchoolAppWhatsAppToAdmin()">📲 WhatsApp යවන්න</button>
       </div>
     </div>
   </div>
@@ -202,6 +202,7 @@
 
 <footer>Created by <b>M.A. Suranga</b> | 0784693750</footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
   const DEFAULT_DRIVE_URL = "https://script.google.com/macros/s/AKfycbyxlP4sS9GnSf6N4fx8JPq2bZsnbaA-W48X2V0boQWzld0zUeeryewhQiZ9hncHVMqP/exec";
   const DRIVE_FOLDER_ID = "147ofU0g8_IokHYFvkuOXi9-1wJkQGKf3";
@@ -436,16 +437,16 @@
     document.getElementById(secId).classList.add("active"); if (btn) btn.classList.add("active");
   }
 
-  function openApplicationPdfAndWhatsApp(rec, kind) {
-    if (!rec) return;
+  function getApplicationRows(rec, kind) {
     const isSchool = kind === "SCHOOL";
     const name = isSchool ? (rec.fullName || "-") : (rec.name || "-");
     const course = isSchool ? (rec.course || "-") : (rec.subject || "-");
     const wa = rec.whatsapp || "-";
     const dStr = rec.applyDate || new Date().toISOString().slice(0, 10);
 
-    const rows = isSchool
+    return isSchool
       ? [
+          ["Organization", `${stored.campusTitle} (${ORG_CODE})`],
           ["සම්පූර්ණ නම", name],
           ["NIC / උපන් දිනය", rec.nicOrDob || "-"],
           ["WhatsApp අංකය", wa],
@@ -459,41 +460,78 @@
           ["දිනය", dStr]
         ]
       : [
+          ["Organization", `${stored.campusTitle} (${ORG_CODE})`],
           ["අයදුම්කරුගේ නම", name],
           ["WhatsApp අංකය", wa],
           ["විෂය (Subject)", course],
           ["අයදුම් කළ දිනය", dStr]
         ];
+  }
 
-    const summaryMsg =
+  function downloadApplicationPdfFile(rec, kind) {
+    if (!rec) return;
+    const isSchool = kind === "SCHOOL";
+    const name = isSchool ? (rec.fullName || "-") : (rec.name || "-");
+    const rows = getApplicationRows(rec, kind);
+    const safeName = (name || "Applicant").replace(/[^a-zA-Z0-9_-]/g, "_") || "Applicant";
+    const fileName = `${ORG_CODE}_${isSchool ? "SchoolApp" : "ExamApp"}_${safeName}.pdf`;
+
+    try {
+      if (window.jspdf && window.jspdf.jsPDF) {
+        const canvas = document.createElement("canvas");
+        const scale = 2;
+        const pageW = 595;
+        const pageH = 842;
+        canvas.width = pageW * scale;
+        canvas.height = pageH * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, pageW, pageH);
+
+        ctx.fillStyle = "#0b4628";
+        ctx.font = "bold 18px sans-serif";
+        ctx.fillText(`${stored.campusTitle} (${ORG_CODE})`, 40, 50);
+
+        ctx.fillStyle = "#155e9c";
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillText(isSchool ? "SCHOOL ADMISSION APPLICATION" : "EXAMINATION APPLICATION SLIP", 40, 74);
+
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(40, 86);
+        ctx.lineTo(pageW - 40, 86);
+        ctx.stroke();
+
+        let y = 112;
+        ctx.font = "12px sans-serif";
+        rows.forEach(([k, v]) => {
+          const text = `${k} : ${v || "-"}`;
+          ctx.fillStyle = "#0f172a";
+          ctx.fillText(text, 40, y);
+          y += 24;
+        });
+
+        const imgData = canvas.toDataURL("image/png");
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
+        pdf.addImage(imgData, "PNG", 0, 0, pageW, pageH);
+        pdf.save(fileName);
+        return;
+      }
+    } catch (e) {}
+  }
+
+  function sendWhatsAppForRecord(rec, kind) {
+    if (!rec) return;
+    const isSchool = kind === "SCHOOL";
+    const rows = getApplicationRows(rec, kind);
+    const msg =
       `*${stored.campusTitle} (${ORG_CODE}) — ${isSchool ? "SCHOOL APPLICATION" : "EXAM APPLICATION"}*\n` +
       rows.map(([k, v]) => `${k}: *${v}*`).join("\n");
-
-    const waUrl = `https://wa.me/${normalizeWaPhone(stored.phoneWa)}?text=${encodeURIComponent(summaryMsg)}`;
-    const w = window.open("", "_blank", "width=780,height=900");
-    if (w) {
-      w.document.write(`
-        <html><head><title>${stored.campusTitle} - Application PDF</title>
-        <style>
-          body{font-family:Arial,sans-serif;padding:24px;color:#111}
-          h2{margin:0 0 4px;color:#0b4628}
-          table{width:100%;border-collapse:collapse;margin-top:14px}
-          th,td{border:1px solid #94a3b8;padding:8px 10px;text-align:left}
-          th{background:#f1f5f9;width:36%}
-          .btn{margin-top:16px;padding:10px 16px;font-size:14px;cursor:pointer;margin-right:8px;border:none;border-radius:6px;font-weight:bold;text-decoration:none;display:inline-block}
-          @media print{.no-p{display:none!important}}
-        </style></head><body>
-        <h2>${stored.campusTitle} (${ORG_CODE})</h2>
-        <div><b>${isSchool ? "SCHOOL ADMISSION APPLICATION" : "EXAMINATION APPLICATION SLIP"}</b></div>
-        <table><tbody>${rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</tbody></table>
-        <div class="no-p">
-          <button class="btn" style="background:#d4af37;color:#111;" onclick="window.print()">📄 Save as PDF / Print</button>
-          <a class="btn" style="background:#16a34a;color:#fff;" href="${waUrl}" target="_blank" rel="noopener">📲 WhatsApp වෙත යවන්න</a>
-        </div>
-        </body></html>
-      `);
-      w.document.close();
-    }
+    window.open(`https://wa.me/${normalizeWaPhone(stored.phoneWa)}?text=${encodeURIComponent(msg)}`, "_blank");
   }
 
   function submitExamApplication() {
@@ -506,20 +544,16 @@
     document.getElementById("appCountLabel").innerText = stored.applicants.length;
     document.getElementById("sendApplyWaBtn").style.display = "inline-flex";
     document.getElementById("examAppPdfBtn").style.display = "inline-flex";
-    alert("✅ අයදුම්පත Submit විය!");
-    openApplicationPdfAndWhatsApp(rec, "EXAM");
+    downloadApplicationPdfFile(rec, "EXAM");
+    sendWhatsAppForRecord(rec, "EXAM");
   }
 
   function sendApplicationWhatsAppToAdmin() {
-    if (!lastAppliedStudent) return;
-    window.open(`https://wa.me/${normalizeWaPhone(stored.phoneWa)}?text=${encodeURIComponent(`📝 *NEW EXAM APPLICATION - ${stored.campusTitle} (${ORG_CODE})*\nනම: *${lastAppliedStudent.name}*\nWhatsApp: *${lastAppliedStudent.whatsapp || "-"}*\nවිෂය: *${lastAppliedStudent.subject}*\nදිනය: *${lastAppliedStudent.applyDate}*`)}`, "_blank");
+    sendWhatsAppForRecord(lastAppliedStudent, "EXAM");
   }
 
   function sendSchoolAppWhatsAppToAdmin() {
-    if (!lastSchoolApp) return;
-    const cust = Object.entries(lastSchoolApp.customAnswers || {}).map(([k, v]) => `${k}: *${v || "-"}*`).join("\n");
-    const msg = `🏫 *NEW SCHOOL APPLICATION - ${stored.campusTitle} (${ORG_CODE})*\nනම: *${lastSchoolApp.fullName}*\nNIC/DOB: *${lastSchoolApp.nicOrDob || "-"}*\nWhatsApp: *${lastSchoolApp.whatsapp || "-"}*\nපෙර පාසල: *${lastSchoolApp.prevSchool || "-"}*\nශ්‍රේණිය/සුදුසුකම්: *${lastSchoolApp.gradeOrQual || "-"}*\nපාඨමාලාව/විෂය: *${lastSchoolApp.course || "-"}*\nලිපිනය: *${lastSchoolApp.address || "-"}*\nභාරකරු: *${lastSchoolApp.guardianInfo || "-"}*\n${cust ? cust + "\n" : ""}සටහන්: *${lastSchoolApp.extraNotes || "-"}*`;
-    window.open(`https://wa.me/${normalizeWaPhone(stored.phoneWa)}?text=${encodeURIComponent(msg)}`, "_blank");
+    sendWhatsAppForRecord(lastSchoolApp, "SCHOOL");
   }
 
   function submitSchoolApplication() {
@@ -541,9 +575,8 @@
     (stored.schoolFields || []).forEach((f, i) => { const el = document.getElementById(`sa_dyn_${i}`); if (el) el.value = ""; });
     document.getElementById("resendSchoolWaBtn").style.display = "inline-flex";
     document.getElementById("schoolAppPdfBtn").style.display = "inline-flex";
-    alert("✅ School Application Submit විය!");
-    openApplicationPdfAndWhatsApp(rec, "SCHOOL");
-    sendSchoolAppWhatsAppToAdmin();
+    downloadApplicationPdfFile(rec, "SCHOOL");
+    sendWhatsAppForRecord(rec, "SCHOOL");
   }
 
   function selectMcqOption(qId, optIdx, totalMcq) { if (!mcqStarted) return alert("🔒 පළමුව 'Start MCQ' ඔබන්න."); visitedMcq[qId] = true; pickedMcq[qId] = optIdx; if (currentMcqIdx < totalMcq - 1) { currentMcqIdx++; if ((paperData.mcq || [])[currentMcqIdx]) visitedMcq[paperData.mcq[currentMcqIdx].id] = true; } renderPaperOnly(); }
