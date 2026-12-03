@@ -105,8 +105,11 @@
         <div><label>විෂය (Subject) තෝරන්න:</label><select id="applySubject"></select></div>
         <div><label>අයදුම් කරන දිනය (Date):</label><input type="date" id="applyDate"></div>
       </div>
-      <button type="button" class="btn btn-wa" onclick="submitExamApplication()">✅ අයදුම්පත Submit කරන්න</button>
-      <button type="button" class="btn btn-blue" id="sendApplyWaBtn" style="display:none;" onclick="sendApplicationWhatsAppToAdmin()">📲 Admin WhatsApp වෙත Apply Message යවන්න</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-wa" onclick="submitExamApplication()">✅ අයදුම්පත Submit කරන්න</button>
+        <button type="button" class="btn btn-gold" id="examAppPdfBtn" style="display:none;" onclick="openApplicationPdfAndWhatsApp(lastAppliedStudent, 'EXAM')">📄 PDF Slip & WhatsApp යවන්න</button>
+        <button type="button" class="btn btn-blue" id="sendApplyWaBtn" style="display:none;" onclick="sendApplicationWhatsAppToAdmin()">📲 Admin WhatsApp වෙත Apply Message යවන්න</button>
+      </div>
     </div>
   </div>
 
@@ -131,8 +134,11 @@
       </div>
       <div id="saDynamicFieldsContainer" class="grid-2"></div>
       <label>අමතර විස්තර / සටහන්:</label><textarea id="saExtraNotes" rows="2" placeholder="අමතර තොරතුරු ඇත්නම් මෙහි ලියන්න..."></textarea>
-      <button type="button" class="btn btn-wa" onclick="submitSchoolApplication()">✅ School Application Submit & WhatsApp යවන්න</button>
-      <button type="button" class="btn btn-blue" id="resendSchoolWaBtn" style="display:none;" onclick="sendSchoolAppWhatsAppToAdmin()">📲 නැවත Admin WhatsApp වෙත යවන්න</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-wa" onclick="submitSchoolApplication()">✅ School Application Submit & WhatsApp යවන්න</button>
+        <button type="button" class="btn btn-gold" id="schoolAppPdfBtn" style="display:none;" onclick="openApplicationPdfAndWhatsApp(lastSchoolApp, 'SCHOOL')">📄 Application PDF & WhatsApp</button>
+        <button type="button" class="btn btn-blue" id="resendSchoolWaBtn" style="display:none;" onclick="sendSchoolAppWhatsAppToAdmin()">📲 නැවත Admin WhatsApp වෙත යවන්න</button>
+      </div>
     </div>
   </div>
 
@@ -197,8 +203,10 @@
 <footer>Created by <b>M.A. Suranga</b> | 0784693750</footer>
 
 <script>
-  const DEFAULT_DRIVE_URL = "https://script.google.com/macros/s/AKfycbwRphHTxZvt1w9NpKDXN_hPU7BAYMFA-1N2JaQde32eZJyjae8ZjfLvJzvsoDgtwVb9/exec";
+  const DEFAULT_DRIVE_URL = "https://script.google.com/macros/s/AKfycbyxlP4sS9GnSf6N4fx8JPq2bZsnbaA-W48X2V0boQWzld0zUeeryewhQiZ9hncHVMqP/exec";
   const DRIVE_FOLDER_ID = "147ofU0g8_IokHYFvkuOXi9-1wJkQGKf3";
+  const FIREBASE_DB_URL = "https://itmi-campus-portal-default-rtdb.asia-southeast1.firebasedatabase.app";
+
   function getOrgCode() { const p = new URLSearchParams(window.location.search); const r = (p.get("org") || "ITMI").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, ""); return r || "ITMI"; }
   const ORG_CODE = getOrgCode();
   const STORAGE_KEY = `itmi_shared_db_v6_${ORG_CODE}`;
@@ -218,11 +226,56 @@
   function saveLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stored)); } catch (e) {} }
   function normalizeWaPhone(raw) { let d = (raw || stored.phoneWa || "0784693750").replace(/[^0-9]/g, ""); if (d.startsWith("0")) d = "94" + d.slice(1); return d; }
 
-  function syncToGoogleDriveScript(payloadObj) {
-    const u = (stored.driveScriptUrl || DEFAULT_DRIVE_URL).trim(); if (!u) return;
-    const str = JSON.stringify(Object.assign({ orgCode: ORG_CODE, driveFolderId: DRIVE_FOLDER_ID }, payloadObj));
-    fetch(u, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: str }).catch(() => {});
-    try { const fb = new URLSearchParams(); fb.append("org", ORG_CODE); fb.append("payload", str); fetch(u, { method: "POST", mode: "no-cors", body: fb }).catch(() => {}); } catch (e) {}
+  function objToArray(val) {
+    if (!val) return [];
+    if (Array.isArray(val)) return val.filter(Boolean);
+    if (typeof val === "object") return Object.values(val).filter(Boolean);
+    return [];
+  }
+
+  async function pushFirebaseBundleItem(fieldName, item) {
+    const fb = FIREBASE_DB_URL.replace(/\/+$/, "");
+    try {
+      const res = await fetch(`${fb}/itmi_system/${encodeURIComponent(ORG_CODE)}/bundle.json?_t=${Date.now()}`);
+      const existing = res.ok ? (await res.json()) : null;
+      const bundle = existing && typeof existing === "object" ? existing : {};
+      const list = objToArray(bundle[fieldName]);
+      const filtered = list.filter(x => x && String(x.id) !== String(item.id));
+      filtered.unshift(item);
+      bundle[fieldName] = filtered.slice(0, 500);
+      await fetch(`${fb}/itmi_system/${encodeURIComponent(ORG_CODE)}/bundle.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bundle)
+      });
+    } catch (e) {}
+  }
+
+  async function syncToGoogleDriveScript(payloadObj) {
+    const u = (stored.driveScriptUrl || DEFAULT_DRIVE_URL).trim();
+    const enriched = Object.assign({ orgCode: ORG_CODE, driveFolderId: DRIVE_FOLDER_ID, firebaseDbUrl: FIREBASE_DB_URL, id: Date.now() }, payloadObj);
+    const str = JSON.stringify(enriched);
+
+    if (u) {
+      fetch(u, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: str }).catch(() => {});
+      try { const fb = new URLSearchParams(); fb.append("org", ORG_CODE); fb.append("payload", str); fetch(u, { method: "POST", mode: "no-cors", body: fb }).catch(() => {}); } catch (e) {}
+    }
+
+    const t = String(enriched.type || "").toUpperCase();
+    if (t === "APPLICATION") {
+      await pushFirebaseBundleItem("applicants", enriched);
+    } else if (t === "SCHOOL_APP") {
+      await pushFirebaseBundleItem("schoolApps", enriched);
+    } else if (t === "SUBMISSION") {
+      await pushFirebaseBundleItem("submissions", enriched);
+    } else if (t === "LOCK_STATE" && enriched.paperCode && enriched.control) {
+      const fb = FIREBASE_DB_URL.replace(/\/+$/, "");
+      fetch(`${fb}/itmi_system/${encodeURIComponent(ORG_CODE)}/controls/${String(enriched.paperCode).trim()}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(enriched.control)
+      }).catch(() => {});
+    }
   }
 
   let paperData = null, currentPaperCode = "", pickedMcq = {}, visitedMcq = {}, typedEssay = {}, touchCount = 0, lockedFlag = false, essayExpired = false, currentMcqIdx = 0, mcqStarted = false, mcqTimer = null, essayTimer = null;
@@ -249,19 +302,56 @@
     renderSchoolDynamicFormFields();
   }
 
+  function mergeRemoteBundle(json) {
+    if (!json || typeof json !== "object") return;
+    if (json.profile && typeof json.profile === "object") {
+      Object.assign(stored, {
+        campusTitle: json.profile.campusTitle || stored.campusTitle,
+        campusAbout: json.profile.campusAbout || stored.campusAbout,
+        profileName: json.profile.profileName || stored.profileName,
+        profileRole: json.profile.profileRole || stored.profileRole,
+        profileBio: json.profile.profileBio || stored.profileBio,
+        profilePhoto: json.profile.profilePhoto || stored.profilePhoto,
+        phoneWa: json.profile.phoneWa || stored.phoneWa
+      });
+    }
+    const gal = objToArray(json.gallery);
+    if (gal.length) stored.gallery = gal;
+    const sf = objToArray(json.schoolFields);
+    if (sf.length) stored.schoolFields = sf;
+    const apps = objToArray(json.applicants);
+    if (apps.length) stored.applicants = apps;
+    if (json.controls && currentPaperCode && json.controls[currentPaperCode]) {
+      stored.adminControls[currentPaperCode] = Object.assign(stored.adminControls[currentPaperCode] || {}, json.controls[currentPaperCode]);
+    }
+  }
+
   async function pullRemoteOrgData() {
-    const u = (stored.driveScriptUrl || DEFAULT_DRIVE_URL).trim(); if (!u) return;
+    const u = (stored.driveScriptUrl || DEFAULT_DRIVE_URL).trim();
+    const fb = FIREBASE_DB_URL.replace(/\/+$/, "");
+
     try {
-      const json = await (await fetch(`${u}?org=${encodeURIComponent(ORG_CODE)}&_t=${Date.now()}`)).json();
-      if (json && json.ok) {
-        if (json.profile) Object.assign(stored, { campusTitle: json.profile.campusTitle || stored.campusTitle, campusAbout: json.profile.campusAbout || stored.campusAbout, profileName: json.profile.profileName || stored.profileName, profileRole: json.profile.profileRole || stored.profileRole, profileBio: json.profile.profileBio || stored.profileBio, profilePhoto: json.profile.profilePhoto || stored.profilePhoto, phoneWa: json.profile.phoneWa || stored.phoneWa });
-        if (Array.isArray(json.gallery) && json.gallery.length) stored.gallery = json.gallery;
-        if (Array.isArray(json.schoolFields)) stored.schoolFields = json.schoolFields;
-        if (Array.isArray(json.applicants)) stored.applicants = json.applicants;
-        if (json.controls && currentPaperCode && json.controls[currentPaperCode]) stored.adminControls[currentPaperCode] = Object.assign(stored.adminControls[currentPaperCode] || {}, json.controls[currentPaperCode]);
-        saveLocal(); applyProfileToDom();
+      const fbRes = await fetch(`${fb}/itmi_system/${encodeURIComponent(ORG_CODE)}/bundle.json?_t=${Date.now()}`);
+      if (fbRes.ok) {
+        const fbJson = await fbRes.json();
+        if (fbJson && typeof fbJson === "object") {
+          mergeRemoteBundle(fbJson);
+          saveLocal();
+          applyProfileToDom();
+        }
       }
     } catch (e) {}
+
+    if (u) {
+      try {
+        const json = await (await fetch(`${u}?org=${encodeURIComponent(ORG_CODE)}&_t=${Date.now()}`)).json();
+        if (json && json.ok) {
+          mergeRemoteBundle(json);
+          saveLocal();
+          applyProfileToDom();
+        }
+      } catch (e) {}
+    }
   }
 
   function showLockScreen() {
@@ -306,6 +396,16 @@
     if (!pCode) return;
     currentPaperCode = pCode;
     if (stored.issuedPapers && stored.issuedPapers[pCode]) paperData = stored.issuedPapers[pCode];
+    if (!paperData) {
+      try {
+        const fb = FIREBASE_DB_URL.replace(/\/+$/, "");
+        const fbPaperRes = await fetch(`${fb}/itmi_system/${encodeURIComponent(ORG_CODE)}/papers/${encodeURIComponent(pCode)}.json?_t=${Date.now()}`);
+        if (fbPaperRes.ok) {
+          const fp = await fbPaperRes.json();
+          if (fp && typeof fp === "object") paperData = fp;
+        }
+      } catch (e) {}
+    }
     const u = (stored.driveScriptUrl || DEFAULT_DRIVE_URL).trim();
     if (!paperData && u) {
       try { const j = await (await fetch(`${u}?org=${encodeURIComponent(ORG_CODE)}&paper=${encodeURIComponent(pCode)}&_t=${Date.now()}`)).json(); if (j && j.paper) paperData = j.paper; } catch (e) {}
@@ -336,16 +436,78 @@
     document.getElementById(secId).classList.add("active"); if (btn) btn.classList.add("active");
   }
 
+  function openApplicationPdfAndWhatsApp(rec, kind) {
+    if (!rec) return;
+    const isSchool = kind === "SCHOOL";
+    const name = isSchool ? (rec.fullName || "-") : (rec.name || "-");
+    const course = isSchool ? (rec.course || "-") : (rec.subject || "-");
+    const wa = rec.whatsapp || "-";
+    const dStr = rec.applyDate || new Date().toISOString().slice(0, 10);
+
+    const rows = isSchool
+      ? [
+          ["සම්පූර්ණ නම", name],
+          ["NIC / උපන් දිනය", rec.nicOrDob || "-"],
+          ["WhatsApp අංකය", wa],
+          ["පාඨමාලාව / විෂය", course],
+          ["පෙර පාසල", rec.prevSchool || "-"],
+          ["ශ්‍රේණිය / සුදුසුකම්", rec.gradeOrQual || "-"],
+          ["ලිපිනය", rec.address || "-"],
+          ["භාරකරු විස්තර", rec.guardianInfo || "-"],
+          ...Object.entries(rec.customAnswers || {}).map(([k, v]) => [k, v || "-"]),
+          ["අමතර සටහන්", rec.extraNotes || "-"],
+          ["දිනය", dStr]
+        ]
+      : [
+          ["අයදුම්කරුගේ නම", name],
+          ["WhatsApp අංකය", wa],
+          ["විෂය (Subject)", course],
+          ["අයදුම් කළ දිනය", dStr]
+        ];
+
+    const summaryMsg =
+      `*${stored.campusTitle} (${ORG_CODE}) — ${isSchool ? "SCHOOL APPLICATION" : "EXAM APPLICATION"}*\n` +
+      rows.map(([k, v]) => `${k}: *${v}*`).join("\n");
+
+    const waUrl = `https://wa.me/${normalizeWaPhone(stored.phoneWa)}?text=${encodeURIComponent(summaryMsg)}`;
+    const w = window.open("", "_blank", "width=780,height=900");
+    if (w) {
+      w.document.write(`
+        <html><head><title>${stored.campusTitle} - Application PDF</title>
+        <style>
+          body{font-family:Arial,sans-serif;padding:24px;color:#111}
+          h2{margin:0 0 4px;color:#0b4628}
+          table{width:100%;border-collapse:collapse;margin-top:14px}
+          th,td{border:1px solid #94a3b8;padding:8px 10px;text-align:left}
+          th{background:#f1f5f9;width:36%}
+          .btn{margin-top:16px;padding:10px 16px;font-size:14px;cursor:pointer;margin-right:8px;border:none;border-radius:6px;font-weight:bold;text-decoration:none;display:inline-block}
+          @media print{.no-p{display:none!important}}
+        </style></head><body>
+        <h2>${stored.campusTitle} (${ORG_CODE})</h2>
+        <div><b>${isSchool ? "SCHOOL ADMISSION APPLICATION" : "EXAMINATION APPLICATION SLIP"}</b></div>
+        <table><tbody>${rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</tbody></table>
+        <div class="no-p">
+          <button class="btn" style="background:#d4af37;color:#111;" onclick="window.print()">📄 Save as PDF / Print</button>
+          <a class="btn" style="background:#16a34a;color:#fff;" href="${waUrl}" target="_blank" rel="noopener">📲 WhatsApp වෙත යවන්න</a>
+        </div>
+        </body></html>
+      `);
+      w.document.close();
+    }
+  }
+
   function submitExamApplication() {
     const name = document.getElementById("applyName").value.trim(), wa = document.getElementById("applyWa").value.trim(), subject = document.getElementById("applySubject").value, appDate = document.getElementById("applyDate").value || new Date().toISOString().slice(0, 10);
     if (!name) return alert("අයදුම්කරුගේ නම ලියන්න.");
     stored = getDb();
     const rec = { type: "APPLICATION", orgCode: ORG_CODE, id: Date.now(), name, whatsapp: wa, subject, applyDate: appDate, time: new Date().toLocaleString() };
-    stored.applicants.push(rec); lastAppliedStudent = rec; saveLocal(); syncToGoogleDriveScript(rec);
+    stored.applicants.unshift(rec); lastAppliedStudent = rec; saveLocal(); syncToGoogleDriveScript(rec);
     document.getElementById("applyName").value = ""; document.getElementById("applyWa").value = "";
     document.getElementById("appCountLabel").innerText = stored.applicants.length;
     document.getElementById("sendApplyWaBtn").style.display = "inline-flex";
+    document.getElementById("examAppPdfBtn").style.display = "inline-flex";
     alert("✅ අයදුම්පත Submit විය!");
+    openApplicationPdfAndWhatsApp(rec, "EXAM");
   }
 
   function sendApplicationWhatsAppToAdmin() {
@@ -378,7 +540,10 @@
     ["saFullName", "saNicDob", "saWhatsapp", "saPrevSchool", "saGradeQual", "saAddress", "saGuardian", "saExtraNotes"].forEach(id => { document.getElementById(id).value = ""; });
     (stored.schoolFields || []).forEach((f, i) => { const el = document.getElementById(`sa_dyn_${i}`); if (el) el.value = ""; });
     document.getElementById("resendSchoolWaBtn").style.display = "inline-flex";
-    alert("✅ School Application Submit විය!"); sendSchoolAppWhatsAppToAdmin();
+    document.getElementById("schoolAppPdfBtn").style.display = "inline-flex";
+    alert("✅ School Application Submit විය!");
+    openApplicationPdfAndWhatsApp(rec, "SCHOOL");
+    sendSchoolAppWhatsAppToAdmin();
   }
 
   function selectMcqOption(qId, optIdx, totalMcq) { if (!mcqStarted) return alert("🔒 පළමුව 'Start MCQ' ඔබන්න."); visitedMcq[qId] = true; pickedMcq[qId] = optIdx; if (currentMcqIdx < totalMcq - 1) { currentMcqIdx++; if ((paperData.mcq || [])[currentMcqIdx]) visitedMcq[paperData.mcq[currentMcqIdx].id] = true; } renderPaperOnly(); }
@@ -457,7 +622,7 @@
     let right = 0; const total = (paperData.mcq || []).length;
     (paperData.mcq || []).forEach(q => { if (pickedMcq[q.id] === q.ans) right++; });
     stored = getDb();
-    const rec = { type: "SUBMISSION", orgCode: ORG_CODE, paperCode: currentPaperCode, studentName: paperData.studentName, subject: paperData.subject, paperName: paperData.paperName, score: `${right} / ${total}`, mcqAnswers: pickedMcq, status: autoBlocked ? "Blocked & Auto-Submitted" : (autoTimeUp ? "Time Up Auto-Submitted" : "Submitted"), essayMode: paperData.essayMode || stored.essayMode, essays: typedEssay, time: new Date().toLocaleString() };
+    const rec = { type: "SUBMISSION", orgCode: ORG_CODE, id: Date.now(), paperCode: currentPaperCode, studentName: paperData.studentName, subject: paperData.subject, paperName: paperData.paperName, score: `${right} / ${total}`, mcqAnswers: pickedMcq, status: autoBlocked ? "Blocked & Auto-Submitted" : (autoTimeUp ? "Time Up Auto-Submitted" : "Submitted"), essayMode: paperData.essayMode || stored.essayMode, essays: typedEssay, time: new Date().toLocaleString() };
     stored.submissions.unshift(rec); saveLocal(); syncToGoogleDriveScript(rec);
     document.getElementById("reviewBeforeSubmitBox").style.display = "none";
     const box = document.getElementById("scoreOutputBox"); box.style.display = "block"; box.innerHTML = `<b>✅ ${paperData.studentName}</b> (${paperData.subject}) — පිළිතුරු Submit කරන ලදී.`;
