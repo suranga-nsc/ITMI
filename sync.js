@@ -2,11 +2,100 @@ window.ITMI_CLOUD = (function () {
   const DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbyxlP4sS9GnSf6N4fx8JPq2bZsnbaA-W48X2V0boQWzld0zUeeryewhQiZ9hncHVMqP/exec";
   const DRIVE_FOLDER_ID = "147ofU0g8_IokHYFvkuOXi9-1wJkQGKf3";
   const FIREBASE_DB_URL = "https://itmi-campus-portal-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const MASTER_OWNER_KEY = "ITMI_MASTER_OWNER_SURANGA";
+  const MASTER_OWNER_NAME = "M. A. SURANGA";
 
   function getOrg() {
     const p = new URLSearchParams(window.location.search);
     const r = (p.get("org") || "ITMI").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
     return r || "ITMI";
+  }
+
+  function isMasterSuranga() {
+    try {
+      return String(localStorage.getItem(MASTER_OWNER_KEY) || "").trim().toUpperCase() === MASTER_OWNER_NAME;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function unlockMasterSuranga() {
+    try {
+      localStorage.setItem(MASTER_OWNER_KEY, MASTER_OWNER_NAME);
+      applyOrgLinkRestriction();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function applyOrgLinkRestriction() {
+    const allowed = isMasterSuranga();
+    document.querySelectorAll("[data-org-generator='true'], .org-link-builder, #orgGeneratorBox").forEach(el => {
+      el.style.display = allowed ? "" : "none";
+    });
+    document.querySelectorAll("div, section").forEach(el => {
+      if (el.children.length > 0 && el.children.length <= 10) {
+        const txt = (el.innerText || "").trim();
+        if (
+          txt.includes("වෙනත් ආයතන (Org) Link Generator") ||
+          (txt.includes("ආයතන කේතය (Org Code") && txt.includes("Student Portal Link Copy"))
+        ) {
+          el.style.display = allowed ? "" : "none";
+        }
+      }
+    });
+  }
+
+  function shareApplicationPdfToWhatsApp(appRecord, orgCode) {
+    const org = orgCode || getOrg();
+    const name = appRecord.fullName || appRecord.name || "-";
+    const phone = appRecord.whatsapp || "";
+    const course = appRecord.course || appRecord.subject || "-";
+    const school = appRecord.prevSchool || "-";
+    const qual = appRecord.gradeOrQual || "-";
+    const addr = appRecord.address || "-";
+    const dateStr = appRecord.applyDate || new Date().toISOString().slice(0, 10);
+
+    const summaryText =
+      `*${org} — APPLICATION FORM SUMMARY*\n` +
+      `Name: ${name}\n` +
+      `Course/Subject: ${course}\n` +
+      `WhatsApp: ${phone || "-"}\n` +
+      `School: ${school}\n` +
+      `Grade/Qual: ${qual}\n` +
+      `Address: ${addr}\n` +
+      `Date: ${dateStr}`;
+
+    const cleanWa = String(phone).replace(/[^0-9]/g, "");
+    const waUrl = cleanWa
+      ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(summaryText)}`
+      : `https://wa.me/?text=${encodeURIComponent(summaryText)}`;
+
+    const printWin = window.open("", "_blank", "width=780,height=900");
+    if (printWin) {
+      printWin.document.write(`
+        <html><head><title>${org} Application - ${name}</title>
+        <style>body{font-family:Arial,sans-serif;padding:28px;color:#111}h2{margin:0 0 12px}table{width:100%;border-collapse:collapse;margin-top:14px}td{border:1px solid #ccc;padding:8px 10px}.btn{margin-top:18px;padding:10px 16px;font-size:14px;cursor:pointer;margin-right:8px;text-decoration:none;display:inline-block}</style>
+        </head><body>
+        <h2>${org} — Application Slip</h2>
+        <div>Date: ${dateStr}</div>
+        <table>
+          <tr><td><b>Full Name</b></td><td>${name}</td></tr>
+          <tr><td><b>Course / Subject</b></td><td>${course}</td></tr>
+          <tr><td><b>WhatsApp</b></td><td>${phone || "-"}</td></tr>
+          <tr><td><b>Previous School</b></td><td>${school}</td></tr>
+          <tr><td><b>Grade / Qualification</b></td><td>${qual}</td></tr>
+          <tr><td><b>Address</b></td><td>${addr}</td></tr>
+        </table>
+        <button class="btn" onclick="window.print()">Save as PDF / Print</button>
+        <a class="btn" href="${waUrl}" target="_blank" rel="noopener">Send via WhatsApp</a>
+        </body></html>
+      `);
+      printWin.document.close();
+    }
+
+    window.open(waUrl, "_blank", "noopener");
   }
 
   function cleanFbRoot(raw) {
@@ -155,10 +244,20 @@ window.ITMI_CLOUD = (function () {
     return null;
   }
 
+  document.addEventListener("DOMContentLoaded", () => {
+    applyOrgLinkRestriction();
+    setTimeout(applyOrgLinkRestriction, 400);
+    setTimeout(applyOrgLinkRestriction, 1200);
+  });
+
   return {
     getOrg,
     pushData,
     pullAll,
+    isMasterSuranga,
+    unlockMasterSuranga,
+    applyOrgLinkRestriction,
+    shareApplicationPdfToWhatsApp,
     DEFAULT_EXEC_URL,
     DRIVE_FOLDER_ID,
     FIREBASE_DB_URL
