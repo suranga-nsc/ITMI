@@ -86,9 +86,9 @@
   </div>
 
   <div id="adm-profile" class="section-box active">
-    <h2>🏛️ Profile, Gallery & Link Generator</h2>
-    <div class="card" style="background:#eff6ff; border-color:#93c5fd;">
-      <h3 style="margin-top:0; color:var(--secondary);">🏢 වෙනත් ආයතන (Org) Link Generator</h3>
+    <h2 id="profileSecHeading">🏛️ Profile, Gallery & Links</h2>
+    <div id="orgGeneratorBox" class="card" style="background:#eff6ff; border-color:#93c5fd;">
+      <h3 style="margin-top:0; color:var(--secondary);">🏢 වෙනත් ආයතන (Org) Link Generator (Master Only — M.A. Suranga)</h3>
       <div class="grid-2">
         <div>
           <label>ආයතන කේතය (Org Code — උදා: ITMI, KANDY, GALLE):</label>
@@ -266,8 +266,9 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
-  const DEFAULT_DRIVE_URL = "https://script.google.com/macros/s/AKfycbwRphHTxZvt1w9NpKDXN_hPU7BAYMFA-1N2JaQde32eZJyjae8ZjfLvJzvsoDgtwVb9/exec";
+  const DEFAULT_DRIVE_URL = "https://script.google.com/macros/s/AKfycbyxlP4sS9GnSf6N4fx8JPq2bZsnbaA-W48X2V0boQWzld0zUeeryewhQiZ9hncHVMqP/exec";
   const DRIVE_FOLDER_ID = "147ofU0g8_IokHYFvkuOXi9-1wJkQGKf3";
+  const FIREBASE_DB_URL = "https://itmi-campus-portal-default-rtdb.asia-southeast1.firebasedatabase.app";
 
   function getOrgCode() {
     const p = new URLSearchParams(window.location.search);
@@ -276,7 +277,14 @@
   }
 
   const ORG_CODE = getOrgCode();
+  const IS_MASTER_ORG = ORG_CODE === "ITMI";
   const STORAGE_KEY = `itmi_shared_db_v6_${ORG_CODE}`;
+
+  function applyMasterOrgGeneratorLock() {
+    const box = document.getElementById("orgGeneratorBox");
+    if (box) box.style.display = IS_MASTER_ORG ? "block" : "none";
+  }
+  applyMasterOrgGeneratorLock();
 
   const BASE_MCQ = [
     { q: "සමේ (Skin) පිටතින්ම පිහිටි ආරක්ෂක ස්තරය කුමක්ද?", opts: ["Epidermis (අපිචර්මය)", "Dermis (චර්මය)", "Hypodermis (අධිචර්මය)", "Subcutaneous fascia"], ans: 0 },
@@ -361,8 +369,9 @@
   function saveDb() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) { alert("⚠️ Storage ඉඩ මදි — පරණ gallery photos කිහිපයක් delete කරන්න."); } }
   function getBasePageUrl(f) { return window.location.href.replace(/[^/?#]+([?#].*)?$/, f); }
   function getCleanTargetOrg() { const inp = document.getElementById("targetOrgCodeInput"); return ((inp && inp.value ? inp.value : ORG_CODE).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "")) || ORG_CODE; }
-  function openTargetOrgAdmin() { window.location.href = `${getBasePageUrl("admin.html")}?org=${encodeURIComponent(getCleanTargetOrg())}`; }
+  function openTargetOrgAdmin() { if (!IS_MASTER_ORG) return; window.location.href = `${getBasePageUrl("admin.html")}?org=${encodeURIComponent(getCleanTargetOrg())}`; }
   function copyTargetOrgStudentLink() {
+    if (!IS_MASTER_ORG) return;
     const tOrg = getCleanTargetOrg();
     const url = `${getBasePageUrl("index.html")}?org=${encodeURIComponent(tOrg)}`;
     document.getElementById("orgPortalLinkPreview").innerHTML = `Student Link (${tOrg}): <a href="${url}" target="_blank">${url}</a>`;
@@ -442,13 +451,44 @@
     return d;
   }
 
+  function objToArray(val) {
+    if (!val) return [];
+    if (Array.isArray(val)) return val.filter(Boolean);
+    if (typeof val === "object") return Object.values(val).filter(Boolean);
+    return [];
+  }
+
+  function fbPutDirect(path, obj) {
+    const fb = FIREBASE_DB_URL.replace(/\/+$/, "");
+    fetch(`${fb}/${path}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(obj)
+    }).catch(() => {});
+  }
+
   function postRemote(payload) {
     const url = (db.driveScriptUrl || DEFAULT_DRIVE_URL).trim();
-    if (!url) return;
-    const body = Object.assign({ orgCode: ORG_CODE, driveFolderId: DRIVE_FOLDER_ID }, payload);
+    const body = Object.assign({ orgCode: ORG_CODE, driveFolderId: DRIVE_FOLDER_ID, firebaseDbUrl: FIREBASE_DB_URL }, payload);
     const str = JSON.stringify(body);
-    fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: str }).catch(() => {});
-    try { const fb = new URLSearchParams(); fb.append("org", ORG_CODE); fb.append("payload", str); fetch(url, { method: "POST", mode: "no-cors", body: fb }).catch(() => {}); } catch (e) {}
+    if (url) {
+      fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: str }).catch(() => {});
+      try { const fb = new URLSearchParams(); fb.append("org", ORG_CODE); fb.append("payload", str); fetch(url, { method: "POST", mode: "no-cors", body: fb }).catch(() => {}); } catch (e) {}
+    }
+    const t = String((payload && payload.type) || "").toUpperCase();
+    if (t === "PAPER_LINK" && payload.paperCode && payload.paper) {
+      fbPutDirect(`itmi_system/${ORG_CODE}/papers/${String(payload.paperCode).trim()}`, payload.paper);
+    } else if (t === "LOCK_STATE" && payload.paperCode && payload.control) {
+      fbPutDirect(`itmi_system/${ORG_CODE}/controls/${String(payload.paperCode).trim()}`, payload.control);
+    } else if (t === "ORG_PROFILE") {
+      fbPutDirect(`itmi_system/${ORG_CODE}/bundle/profile`, payload.profile);
+      if (Array.isArray(payload.gallery)) fbPutDirect(`itmi_system/${ORG_CODE}/bundle/gallery`, payload.gallery);
+      if (Array.isArray(payload.schoolFields)) fbPutDirect(`itmi_system/${ORG_CODE}/bundle/schoolFields`, payload.schoolFields);
+    } else if (t === "ORG_GALLERY" && Array.isArray(payload.gallery)) {
+      fbPutDirect(`itmi_system/${ORG_CODE}/bundle/gallery`, payload.gallery);
+    } else if (t === "SCHOOL_FIELDS" && Array.isArray(payload.schoolFields)) {
+      fbPutDirect(`itmi_system/${ORG_CODE}/bundle/schoolFields`, payload.schoolFields);
+    }
   }
 
   function unlockAdmin() {
@@ -456,6 +496,7 @@
     if ((document.getElementById("adminPinInput").value || "").trim() !== String(db.unlockPin || "1234")) return alert("❌ වැරදි PIN අංකය!");
     document.getElementById("adminPinScreen").style.display = "none";
     document.getElementById("adminWorkspace").style.display = "block";
+    applyMasterOrgGeneratorLock();
     populateConfigForm(); renderAllAdmin(); syncFromRemoteAndRender(false);
   }
 
@@ -464,6 +505,7 @@
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
     document.getElementById(secId).classList.add("active");
     if (btn) btn.classList.add("active");
+    applyMasterOrgGeneratorLock();
     renderAllAdmin();
   }
 
@@ -475,8 +517,10 @@
   }
 
   function populateConfigForm() {
+    applyMasterOrgGeneratorLock();
     document.getElementById("hdrTitle").innerText = `${db.campusTitle} - ADMIN PANEL (${ORG_CODE})`;
-    document.getElementById("targetOrgCodeInput").value = ORG_CODE;
+    const tInp = document.getElementById("targetOrgCodeInput");
+    if (tInp) tInp.value = ORG_CODE;
     document.getElementById("cfgCampusTitle").value = db.campusTitle || "";
     document.getElementById("cfgPhoneWa").value = db.phoneWa || "";
     document.getElementById("cfgProfileName").value = db.profileName || "";
@@ -626,7 +670,7 @@
     saveDb(); postRemote(Object.assign({ type: "SCHOOL_APP" }, app)); alert("✅ School Application Save විය!");
   }
 
-  function deleteSchoolApp(idx) { if (!confirm("Delete කරන්නද?")) return; db = loadDb(); db.schoolApps.splice(idx, 1); saveDb(); renderSchoolAppsAdmin(); }
+  function deleteSchoolApp(idx) { if (!confirm("Delete කරන්නද?")) return; db = loadDb(); db.schoolApps.splice(idx, 1); saveDb(); fbPutDirect(`itmi_system/${ORG_CODE}/bundle/schoolApps`, db.schoolApps); renderSchoolAppsAdmin(); }
 
   function downloadSchoolAppPdf(idx) {
     saveEditedSchoolApp(idx); db = loadDb(); const app = db.schoolApps[idx]; if (!app) return;
@@ -713,8 +757,8 @@
     saveDb(); postRemote({ type: "LOCK_STATE", paperCode: code, control: db.adminControls[code] }); renderAllAdmin(); alert(`✅ ${code} (${decision}) Save විය!`);
   }
 
-  function clearAllApplicants() { if (!confirm("Clear කරන්නද?")) return; db = loadDb(); db.applicants = []; saveDb(); renderAllAdmin(); }
-  function deleteSubmissionRecord(idx) { if (!confirm("Delete කරන්නද?")) return; db = loadDb(); db.submissions.splice(idx, 1); saveDb(); renderAllAdmin(); }
+  function clearAllApplicants() { if (!confirm("Clear කරන්නද?")) return; db = loadDb(); db.applicants = []; saveDb(); fbPutDirect(`itmi_system/${ORG_CODE}/bundle/applicants`, []); renderAllAdmin(); }
+  function deleteSubmissionRecord(idx) { if (!confirm("Delete කරන්නද?")) return; db = loadDb(); db.submissions.splice(idx, 1); saveDb(); fbPutDirect(`itmi_system/${ORG_CODE}/bundle/submissions`, db.submissions); renderAllAdmin(); }
 
   function openFullAnswerSheet(idx) {
     db = loadDb(); const s = db.submissions[idx]; if (!s) return;
@@ -730,28 +774,95 @@
   }
   function closeAnswerModal() { document.getElementById("fullAnswerModal").style.display = "none"; }
 
+  function applyRemotePayloadToLocal(json) {
+    if (!json || typeof json !== "object") return false;
+    const apps = objToArray(json.applicants);
+    const sApps = objToArray(json.schoolApps);
+    const subs = objToArray(json.submissions);
+    const sFields = objToArray(json.schoolFields);
+    const gal = objToArray(json.gallery);
+
+    if (apps.length) {
+      const seen = new Set();
+      db.applicants = [...apps, ...db.applicants].filter(a => {
+        const k = String(a.id || `${a.name}_${a.whatsapp}_${a.applyDate}`);
+        if (seen.has(k)) return false; seen.add(k); return true;
+      });
+    }
+    if (sApps.length) {
+      const seen = new Set();
+      db.schoolApps = [...sApps, ...db.schoolApps].filter(a => {
+        const k = String(a.id || `${a.fullName}_${a.whatsapp}_${a.applyDate}`);
+        if (seen.has(k)) return false; seen.add(k); return true;
+      });
+    }
+    if (sFields.length) db.schoolFields = sFields;
+    if (subs.length) {
+      const seen = new Set();
+      db.submissions = [...subs, ...db.submissions].filter(s => {
+        const k = String(s.id || `${s.paperCode || ""}_${s.studentName || ""}_${s.time || ""}`);
+        if (seen.has(k)) return false; seen.add(k); return true;
+      });
+    }
+    if (json.controls && typeof json.controls === "object") {
+      db.adminControls = Object.assign({}, json.controls, db.adminControls);
+    }
+    if (json.profile && typeof json.profile === "object") {
+      Object.assign(db, {
+        campusTitle: json.profile.campusTitle || db.campusTitle,
+        campusAbout: json.profile.campusAbout || db.campusAbout,
+        profileName: json.profile.profileName || db.profileName,
+        profileRole: json.profile.profileRole || db.profileRole,
+        profileBio: json.profile.profileBio || db.profileBio,
+        profilePhoto: json.profile.profilePhoto || db.profilePhoto,
+        phoneWa: json.profile.phoneWa || db.phoneWa
+      });
+    }
+    if (gal.length) db.gallery = gal;
+    return true;
+  }
+
   async function syncFromRemoteAndRender(showNotice = false) {
     db = loadDb();
     const url = (db.driveScriptUrl || DEFAULT_DRIVE_URL).trim();
-    if (!url) return renderAllAdmin();
+    const fb = FIREBASE_DB_URL.replace(/\/+$/, "");
+    let synced = false;
+
     try {
-      const json = await (await fetch(`${url}?org=${encodeURIComponent(ORG_CODE)}&_t=${Date.now()}`)).json();
-      if (json && json.ok) {
-        if (Array.isArray(json.applicants)) { const seen = new Set(); db.applicants = [...json.applicants, ...db.applicants].filter(a => { const k = String(a.id || `${a.name}_${a.applyDate}`); if (seen.has(k)) return false; seen.add(k); return true; }); }
-        if (Array.isArray(json.schoolApps)) { const seen = new Set(); db.schoolApps = [...json.schoolApps, ...db.schoolApps].filter(a => { const k = String(a.id || `${a.fullName}_${a.applyDate}`); if (seen.has(k)) return false; seen.add(k); return true; }); }
-        if (Array.isArray(json.schoolFields) && json.schoolFields.length) db.schoolFields = json.schoolFields;
-        if (Array.isArray(json.submissions)) { const seen = new Set(); db.submissions = [...json.submissions, ...db.submissions].filter(s => { const k = `${s.paperCode || ""}_${s.studentName || ""}_${s.time || ""}`; if (seen.has(k)) return false; seen.add(k); return true; }); }
-        if (json.controls) db.adminControls = Object.assign({}, json.controls, db.adminControls);
-        if (json.profile) Object.assign(db, { campusTitle: json.profile.campusTitle || db.campusTitle, campusAbout: json.profile.campusAbout || db.campusAbout, profileName: json.profile.profileName || db.profileName, profileRole: json.profile.profileRole || db.profileRole, profileBio: json.profile.profileBio || db.profileBio, profilePhoto: json.profile.profilePhoto || db.profilePhoto, phoneWa: json.profile.phoneWa || db.phoneWa });
-        if (Array.isArray(json.gallery) && json.gallery.length) db.gallery = json.gallery;
-        saveDb(); populateConfigForm(); renderAllAdmin();
-        if (showNotice) alert(`✅ Sync සම්පූර්ණයි! ළමයි: ${db.applicants.length} | School Apps: ${db.schoolApps.length} | Results: ${db.submissions.length}`);
+      const fbRes = await fetch(`${fb}/itmi_system/${encodeURIComponent(ORG_CODE)}/bundle.json?_t=${Date.now()}`);
+      if (fbRes.ok) {
+        const fbData = await fbRes.json();
+        if (fbData && typeof fbData === "object") {
+          synced = applyRemotePayloadToLocal(fbData) || synced;
+        }
       }
-    } catch (e) { renderAllAdmin(); if (showNotice) alert("⚠️ Sync ගැටලුවක් — Apps Script Access 'Anyone' තිබේද බලන්න."); }
+    } catch (e) {}
+
+    if (url) {
+      try {
+        const json = await (await fetch(`${url}?org=${encodeURIComponent(ORG_CODE)}&_t=${Date.now()}`)).json();
+        if (json && json.ok) {
+          synced = applyRemotePayloadToLocal(json) || synced;
+        }
+      } catch (e) {}
+    }
+
+    saveDb();
+    populateConfigForm();
+    renderAllAdmin();
+
+    if (showNotice) {
+      if (synced) {
+        alert(`✅ Sync සම්පූර්ණයි! ළමයි: ${db.applicants.length} | School Apps: ${db.schoolApps.length} | Results: ${db.submissions.length}`);
+      } else {
+        alert("⚠️ තවම අලුත් දත්ත නැත හෝ Internet/Firebase සම්බන්ධතාව පරීක්ෂා කරන්න.");
+      }
+    }
   }
 
   function renderAllAdmin() {
     db = loadDb();
+    applyMasterOrgGeneratorLock();
     const subOpts = (db.subjects || []).map(s => `<option value="${s}">${s}</option>`).join("");
     ["genSubject", "bankSubjectSelect"].forEach(id => { const el = document.getElementById(id); const prev = el.value; el.innerHTML = subOpts; if (prev && db.subjects.includes(prev)) el.value = prev; });
     document.getElementById("subjectsListView").innerHTML = db.subjects.map(s => `<span class="badge badge-ok" style="margin:3px;">${s}</span>`).join("");
