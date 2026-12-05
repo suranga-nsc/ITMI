@@ -41,9 +41,9 @@
   .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: bold; }
   .badge-lock { background: #fee2e2; color: #991b1b; }
   .badge-ok { background: #dcfce7; color: #166534; }
-  .gallery-adm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
-  .gallery-adm-item { position: relative; border-radius: 10px; overflow: hidden; border: 2px solid var(--gold); height: 130px; background: #e2e8f0; }
-  .gallery-adm-item img { width: 100%; height: 100%; object-fit: cover; }
+  .gallery-adm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; align-items: start; }
+  .gallery-adm-item { position: relative; border-radius: 10px; overflow: hidden; border: 2px solid var(--gold); min-height: 130px; max-height: 210px; background: #fff; display: flex; align-items: center; justify-content: center; padding: 4px; }
+  .gallery-adm-item img { width: 100%; height: auto; max-height: 195px; object-fit: contain; display: block; }
   .gallery-del-btn { position: absolute; top: 4px; right: 4px; background: rgba(220,38,38,0.9); color: #fff; border: none; border-radius: 6px; padding: 3px 7px; font-size: 0.75rem; cursor: pointer; font-weight: bold; }
   table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
   th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: top; }
@@ -104,17 +104,21 @@
 
     <div class="card">
       <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin-bottom:12px; background:#f0fdf4; padding:12px; border-radius:10px; border:1px solid #bbf7d0;">
-        <img id="admProfilePreview" src="https://via.placeholder.com/150?text=ORG" style="width:90px; height:90px; border-radius:50%; object-fit:cover; border:3px solid var(--gold);">
+        <img id="admProfilePreview" src="https://via.placeholder.com/150?text=ORG" style="width:90px; height:90px; border-radius:50%; object-fit:contain; border:3px solid var(--gold); background:#fff; padding:3px;">
         <div style="flex:1; min-width:220px;">
-          <label style="margin-top:0;">🖼️ Profile Photo (පින්තූරය තෝරන්න හෝ URL දමන්න):</label>
+          <label style="margin-top:0;">🖼️ Profile / College Logo Photo (පින්තූරය තෝරන්න හෝ URL දමන්න):</label>
           <input type="file" accept="image/*" onchange="handleProfilePhotoUpload(this)" style="margin-bottom:6px; background:#fff;">
           <input type="text" id="cfgProfilePhotoUrl" placeholder="හෝ Image URL එක මෙහි Paste කරන්න..." oninput="document.getElementById('admProfilePreview').src = this.value || 'https://via.placeholder.com/150?text=ORG'">
         </div>
       </div>
 
       <div class="grid-2">
-        <div><label>Campus / Institute Title:</label><input type="text" id="cfgCampusTitle"></div>
+        <div><label>Campus / College Title:</label><input type="text" id="cfgCampusTitle"></div>
         <div><label>Admin WhatsApp Number (Messages යන අංකය):</label><input type="text" id="cfgPhoneWa"></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Admission Form Banner Subtitle:</label><input type="text" id="cfgAdmSubTitle" placeholder="STUDENT ADMISSION APPLICATION"></div>
+        <div><label>Admission Form Contact / Web Line:</label><input type="text" id="cfgAdmContactLine" placeholder="Tel: 070 275 5284 | Web: www.college.lk"></div>
       </div>
       <div class="grid-3">
         <div><label>Profile Name:</label><input type="text" id="cfgProfileName"></div>
@@ -129,7 +133,7 @@
     </div>
 
     <div class="card">
-      <h3 style="margin-top:0; color:var(--primary);">🖼️ Gallery පින්තූර එකතු කිරීම</h3>
+      <h3 style="margin-top:0; color:var(--primary);">🖼️ Gallery පින්තූර එකතු කිරීම (Auto Size Fit)</h3>
       <div class="grid-2">
         <div>
           <label>Gallery Photo තෝරන්න (Multiple photos පුළුවන්):</label>
@@ -147,12 +151,34 @@
     </div>
 
     <div class="card">
-      <h3 style="margin-top:0; color:var(--primary);">🏫 School Application Form — අමතර තොරතුරු Fields</h3>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <input type="text" id="newSchoolFieldInput" placeholder="උදා: ක්‍රීඩා / බාහිර ක්‍රියාකාරකම්" style="flex:1; min-width:220px;">
-        <button type="button" class="btn btn-wa" style="margin:0;" onclick="addSchoolCustomField()">➕ Field එකක් Add කරන්න</button>
+      <h3 style="margin-top:0; color:var(--primary);">🏫 School Admission Application Form — Fields Edit, Delete & Add</h3>
+      <p style="font-size:0.84rem; color:#475569; margin-top:0;">Student Portal එකේ පෙනෙන Application Form එකේ සෑම Section එකක්ම සහ Field එකක්ම මෙතනින් Edit කිරීමට, Delete කිරීමට හෝ අලුතින් Add කිරීමට පුළුවන.</p>
+      <div id="admissionSchemaEditorList"></div>
+      <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:12px; margin-top:10px;">
+        <b style="color:#0b4628; font-size:0.88rem;">➕ අලුත් Field එකක් Add කරන්න:</b>
+        <div class="grid-3" style="margin-top:6px;">
+          <div>
+            <label style="margin-top:0;">Section Name:</label>
+            <input type="text" id="newAdmFieldSection" placeholder="උදා: PERSONAL INFORMATION">
+          </div>
+          <div>
+            <label style="margin-top:0;">Field Label:</label>
+            <input type="text" id="newAdmFieldLabel" placeholder="උදා: Date of Birth / Religion">
+          </div>
+          <div>
+            <label style="margin-top:0;">Field Type:</label>
+            <select id="newAdmFieldType">
+              <option value="text">Text Input</option>
+              <option value="tel">Phone / Number</option>
+              <option value="medium_checkbox">Checkboxes (Sinhala / English / Other)</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <button type="button" class="btn btn-wa" style="margin:0;" onclick="addAdmissionSchemaField()">➕ Field එක Add කරන්න</button>
+          <button type="button" class="btn btn-blue" style="margin:0;" onclick="saveAdmissionSchema()">💾 Form වෙනස්කම් Save & Sync</button>
+        </div>
       </div>
-      <div id="schoolCustomFieldsList" style="margin-top:10px;"></div>
     </div>
 
     <div class="card">
@@ -280,6 +306,19 @@
   const IS_MASTER_ORG = ORG_CODE === "ITMI";
   const STORAGE_KEY = `itmi_shared_db_v6_${ORG_CODE}`;
 
+  const DEFAULT_ADMISSION_SCHEMA = [
+    { id: "fullName", section: "PERSONAL INFORMATION", label: "Full Name", type: "text", required: true },
+    { id: "nameWithInitials", section: "PERSONAL INFORMATION", label: "Name with Initials", type: "text", required: false },
+    { id: "address", section: "PERSONAL INFORMATION", label: "Address", type: "text", required: false },
+    { id: "prevSchool", section: "PERSONAL INFORMATION", label: "Last School Attended", type: "text", required: false },
+    { id: "gradeOrQual", section: "PERSONAL INFORMATION", label: "Last Grade Attended", type: "text", required: false },
+    { id: "course", section: "ADMISSION DETAILS", label: "Grade Applying For / Subject", type: "text", required: false },
+    { id: "medium", section: "ADMISSION DETAILS", label: "Medium of Instruction", type: "medium_checkbox", options: ["Sinhala", "English"], allowOther: true },
+    { id: "guardianInfo", section: "PARENT / GUARDIAN INFORMATION", label: "Name of Mother / Father / Guardian", type: "text", required: false },
+    { id: "whatsapp", section: "PARENT / GUARDIAN INFORMATION", label: "Telephone Number / WhatsApp Number", type: "tel", required: false },
+    { id: "emergencyContact", section: "EMERGENCY CONTACT INFORMATION", label: "Name of Emergency Contact Person", type: "text", required: false }
+  ];
+
   function applyMasterOrgGeneratorLock() {
     const box = document.getElementById("orgGeneratorBox");
     if (box) box.style.display = IS_MASTER_ORG ? "block" : "none";
@@ -343,6 +382,8 @@
       orgCode: ORG_CODE,
       campusTitle: ORG_CODE === "ITMI" ? "ITMI CAMPUS - SRI LANKA" : `${ORG_CODE} INSTITUTE`,
       campusAbout: ORG_CODE === "ITMI" ? "International Traditional Medical Institute (CTMC Reg: GA 00291335) — Diploma in Ceylon Massage Therapy (Fellowship Diploma Level)." : `${ORG_CODE} Examination & Training Portal.`,
+      admissionSubTitle: "STUDENT ADMISSION APPLICATION",
+      admissionContactLine: "Tel: 0784693750",
       profileName: "M.A. Suranga", profileRole: "Coordinator / Instructor",
       profileBio: "Diploma in Ceylon Massage Therapy (Fellowship Diploma Level).",
       profilePhoto: "https://via.placeholder.com/150?text=ORG",
@@ -350,7 +391,9 @@
       mcqMins: 10, essayMins: 20, essayMode: "ONLINE",
       subjects: baseSubjects,
       questionBank: { "Anatomy": buildSubjectQuestions("Anatomy", 50, 10, 10, 10, ""), "Ceylon Massage Therapy": buildSubjectQuestions("Ceylon Massage Therapy", 50, 10, 10, 10, "") },
-      gallery: [], schoolFields: [], applicants: [], schoolApps: [], submissions: [], issuedPapers: {}, adminControls: {}
+      gallery: [],
+      admissionSchema: JSON.parse(JSON.stringify(DEFAULT_ADMISSION_SCHEMA)),
+      schoolFields: [], applicants: [], schoolApps: [], submissions: [], issuedPapers: {}, adminControls: {}
     };
   }
 
@@ -361,6 +404,9 @@
       const merged = Object.assign(base, parsed || {});
       merged.questionBank = Object.assign({}, base.questionBank, (parsed && parsed.questionBank) || {});
       ["gallery", "schoolFields", "schoolApps", "applicants", "submissions"].forEach(k => { if (!Array.isArray(merged[k])) merged[k] = []; });
+      if (!Array.isArray(merged.admissionSchema) || !merged.admissionSchema.length) {
+        merged.admissionSchema = JSON.parse(JSON.stringify(DEFAULT_ADMISSION_SCHEMA));
+      }
       return merged;
     } catch (e) { return defaultDb(); }
   }
@@ -378,22 +424,83 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).catch(() => {});
   }
 
-  function addSchoolCustomField() {
-    const val = (document.getElementById("newSchoolFieldInput").value || "").trim();
-    if (!val) return;
+  function readAdmissionSchemaInputs() {
     db = loadDb();
-    if (!db.schoolFields.includes(val)) { db.schoolFields.push(val); saveDb(); postRemote({ type: "SCHOOL_FIELDS", schoolFields: db.schoolFields }); }
-    document.getElementById("newSchoolFieldInput").value = "";
-    renderSchoolCustomFields();
-  }
-  function deleteSchoolCustomField(idx) { db = loadDb(); db.schoolFields.splice(idx, 1); saveDb(); postRemote({ type: "SCHOOL_FIELDS", schoolFields: db.schoolFields }); renderSchoolCustomFields(); }
-  function renderSchoolCustomFields() {
-    db = loadDb();
-    const w = document.getElementById("schoolCustomFieldsList");
-    w.innerHTML = db.schoolFields.length ? db.schoolFields.map((f, i) => `<span class="badge badge-ok" style="margin:3px;">${f} <button type="button" style="border:none;background:none;color:#991b1b;font-weight:bold;cursor:pointer;" onclick="deleteSchoolCustomField(${i})">✖</button></span>`).join("") : `<span style="font-size:0.84rem;color:#64748b;">අමතර fields නැත.</span>`;
+    const list = Array.isArray(db.admissionSchema) ? db.admissionSchema : [];
+    list.forEach((f, idx) => {
+      const secEl = document.getElementById(`adm_sch_sec_${idx}`);
+      const lblEl = document.getElementById(`adm_sch_lbl_${idx}`);
+      const typEl = document.getElementById(`adm_sch_typ_${idx}`);
+      if (secEl) f.section = secEl.value.trim() || "PERSONAL INFORMATION";
+      if (lblEl) f.label = lblEl.value.trim() || f.label;
+      if (typEl) f.type = typEl.value || "text";
+    });
+    db.admissionSchema = list;
   }
 
-  function compressImageFile(file, maxW = 550, quality = 0.72) {
+  function addAdmissionSchemaField() {
+    readAdmissionSchemaInputs();
+    const sec = (document.getElementById("newAdmFieldSection").value || "PERSONAL INFORMATION").trim().toUpperCase();
+    const lbl = (document.getElementById("newAdmFieldLabel").value || "").trim();
+    const typ = document.getElementById("newAdmFieldType").value || "text";
+    if (!lbl) return alert("Field Label එක ඇතුළත් කරන්න.");
+    db.admissionSchema.push({
+      id: "custom_" + Date.now(),
+      section: sec,
+      label: lbl,
+      type: typ,
+      options: typ === "medium_checkbox" ? ["Sinhala", "English"] : undefined,
+      allowOther: typ === "medium_checkbox" ? true : undefined,
+      required: false
+    });
+    saveDb();
+    document.getElementById("newAdmFieldLabel").value = "";
+    renderAdmissionSchemaEditor();
+  }
+
+  function deleteAdmissionSchemaField(idx) {
+    if (!confirm("මෙම Field එක ඉවත් කරන්නද?")) return;
+    readAdmissionSchemaInputs();
+    db.admissionSchema.splice(idx, 1);
+    saveDb();
+    renderAdmissionSchemaEditor();
+  }
+
+  function saveAdmissionSchema() {
+    readAdmissionSchemaInputs();
+    saveDb();
+    fbPutDirect(`itmi_system/${ORG_CODE}/bundle/admissionSchema`, db.admissionSchema);
+    postRemote({ type: "SCHOOL_FIELDS", schoolFields: db.admissionSchema.map(x => x.label), admissionSchema: db.admissionSchema });
+    renderAdmissionSchemaEditor();
+    alert("✅ Admission Form Fields Save & Sync විය!");
+  }
+
+  function renderAdmissionSchemaEditor() {
+    db = loadDb();
+    const w = document.getElementById("admissionSchemaEditorList");
+    if (!w) return;
+    w.innerHTML = (db.admissionSchema || []).map((f, idx) => `
+      <div class="q-item-box" style="padding:10px; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+          <b>#${idx + 1} (${f.id})</b>
+          <button type="button" class="btn btn-red" style="margin:0; padding:3px 9px;" onclick="deleteAdmissionSchemaField(${idx})">🗑️ Delete</button>
+        </div>
+        <div class="grid-3">
+          <div><label style="margin-top:0;">Section:</label><input type="text" id="adm_sch_sec_${idx}" value="${(f.section || "").replace(/"/g, "&quot;")}"></div>
+          <div><label style="margin-top:0;">Field Label:</label><input type="text" id="adm_sch_lbl_${idx}" value="${(f.label || "").replace(/"/g, "&quot;")}"></div>
+          <div><label style="margin-top:0;">Type:</label>
+            <select id="adm_sch_typ_${idx}">
+              <option value="text" ${f.type === "text" ? "selected" : ""}>Text Input</option>
+              <option value="tel" ${f.type === "tel" ? "selected" : ""}>Phone / Number</option>
+              <option value="medium_checkbox" ${f.type === "medium_checkbox" ? "selected" : ""}>Checkboxes (Sinhala / English / Other)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function compressImageFile(file, maxW = 900, quality = 0.80) {
     return new Promise((res, rej) => {
       const r = new FileReader();
       r.onload = ev => {
@@ -414,7 +521,7 @@
   async function handleProfilePhotoUpload(el) {
     const f = el && el.files && el.files[0];
     if (!f) return;
-    const c = await compressImageFile(f, 360, 0.78);
+    const c = await compressImageFile(f, 480, 0.82);
     document.getElementById("cfgProfilePhotoUrl").value = c;
     document.getElementById("admProfilePreview").src = c;
   }
@@ -423,7 +530,7 @@
     const files = Array.from((el && el.files) || []);
     if (!files.length) return;
     db = loadDb();
-    for (const f of files) { try { db.gallery.push(await compressImageFile(f, 650, 0.72)); } catch (e) {} }
+    for (const f of files) { try { db.gallery.push(await compressImageFile(f, 950, 0.78)); } catch (e) {} }
     saveDb(); postRemote({ type: "ORG_GALLERY", gallery: db.gallery }); el.value = ""; renderGalleryAdmin(); alert("✅ Gallery පින්තූර එකතු විය!");
   }
 
@@ -483,11 +590,11 @@
     } else if (t === "ORG_PROFILE") {
       fbPutDirect(`itmi_system/${ORG_CODE}/bundle/profile`, payload.profile);
       if (Array.isArray(payload.gallery)) fbPutDirect(`itmi_system/${ORG_CODE}/bundle/gallery`, payload.gallery);
-      if (Array.isArray(payload.schoolFields)) fbPutDirect(`itmi_system/${ORG_CODE}/bundle/schoolFields`, payload.schoolFields);
+      if (Array.isArray(payload.admissionSchema)) fbPutDirect(`itmi_system/${ORG_CODE}/bundle/admissionSchema`, payload.admissionSchema);
     } else if (t === "ORG_GALLERY" && Array.isArray(payload.gallery)) {
       fbPutDirect(`itmi_system/${ORG_CODE}/bundle/gallery`, payload.gallery);
-    } else if (t === "SCHOOL_FIELDS" && Array.isArray(payload.schoolFields)) {
-      fbPutDirect(`itmi_system/${ORG_CODE}/bundle/schoolFields`, payload.schoolFields);
+    } else if (t === "SCHOOL_FIELDS" && Array.isArray(payload.admissionSchema)) {
+      fbPutDirect(`itmi_system/${ORG_CODE}/bundle/admissionSchema`, payload.admissionSchema);
     }
   }
 
@@ -523,6 +630,8 @@
     if (tInp) tInp.value = ORG_CODE;
     document.getElementById("cfgCampusTitle").value = db.campusTitle || "";
     document.getElementById("cfgPhoneWa").value = db.phoneWa || "";
+    document.getElementById("cfgAdmSubTitle").value = db.admissionSubTitle || "STUDENT ADMISSION APPLICATION";
+    document.getElementById("cfgAdmContactLine").value = db.admissionContactLine || `Tel: ${db.phoneWa || "0784693750"}`;
     document.getElementById("cfgProfileName").value = db.profileName || "";
     document.getElementById("cfgProfileRole").value = db.profileRole || "";
     document.getElementById("cfgProfileBio").value = db.profileBio || "";
@@ -535,13 +644,16 @@
     document.getElementById("admProfilePreview").src = db.profilePhoto || "https://via.placeholder.com/150?text=ORG";
     document.getElementById("genEssayMode").value = db.essayMode || "ONLINE";
     document.getElementById("rowEssayModeSelect").value = db.essayMode || "ONLINE";
-    renderGalleryAdmin(); renderSchoolCustomFields();
+    renderGalleryAdmin(); renderAdmissionSchemaEditor();
   }
 
   function saveAdminConfig() {
+    readAdmissionSchemaInputs();
     db = loadDb();
     db.campusTitle = document.getElementById("cfgCampusTitle").value.trim() || db.campusTitle;
     db.phoneWa = document.getElementById("cfgPhoneWa").value.trim() || db.phoneWa;
+    db.admissionSubTitle = document.getElementById("cfgAdmSubTitle").value.trim() || "STUDENT ADMISSION APPLICATION";
+    db.admissionContactLine = document.getElementById("cfgAdmContactLine").value.trim() || `Tel: ${db.phoneWa}`;
     db.profileName = document.getElementById("cfgProfileName").value.trim() || db.profileName;
     db.profileRole = document.getElementById("cfgProfileRole").value.trim() || db.profileRole;
     db.profileBio = document.getElementById("cfgProfileBio").value.trim() || db.profileBio;
@@ -554,8 +666,23 @@
     if (pv) db.profilePhoto = pv;
     db.essayMode = document.getElementById("genEssayMode").value || "ONLINE";
     saveDb(); populateConfigForm();
-    postRemote({ type: "ORG_PROFILE", profile: { campusTitle: db.campusTitle, campusAbout: db.campusAbout, profileName: db.profileName, profileRole: db.profileRole, profileBio: db.profileBio, profilePhoto: db.profilePhoto, phoneWa: db.phoneWa }, gallery: db.gallery, schoolFields: db.schoolFields });
-    alert("✅ Profile, Photo & Gallery Save විය!");
+    postRemote({
+      type: "ORG_PROFILE",
+      profile: {
+        campusTitle: db.campusTitle,
+        campusAbout: db.campusAbout,
+        admissionSubTitle: db.admissionSubTitle,
+        admissionContactLine: db.admissionContactLine,
+        profileName: db.profileName,
+        profileRole: db.profileRole,
+        profileBio: db.profileBio,
+        profilePhoto: db.profilePhoto,
+        phoneWa: db.phoneWa
+      },
+      gallery: db.gallery,
+      admissionSchema: db.admissionSchema
+    });
+    alert("✅ Profile, Photo, Admission Form & Gallery Save විය!");
   }
 
   function addSubjectItem() {
@@ -657,17 +784,37 @@
   function saveEditedSchoolApp(idx) {
     db = loadDb();
     const app = db.schoolApps[idx]; if (!app) return;
-    app.fullName = document.getElementById(`sa_name_${idx}`).value.trim();
-    app.prevSchool = document.getElementById(`sa_school_${idx}`).value.trim();
-    app.gradeOrQual = document.getElementById(`sa_grade_${idx}`).value.trim();
-    app.nicOrDob = document.getElementById(`sa_nic_${idx}`).value.trim();
-    app.whatsapp = document.getElementById(`sa_wa_${idx}`).value.trim();
-    app.course = document.getElementById(`sa_course_${idx}`).value.trim();
-    app.address = document.getElementById(`sa_addr_${idx}`).value.trim();
-    app.guardianInfo = document.getElementById(`sa_guard_${idx}`).value.trim();
-    app.extraNotes = document.getElementById(`sa_notes_${idx}`).value.trim();
-    Object.keys(app.customAnswers || {}).forEach((k, ki) => { const el = document.getElementById(`sa_cust_${idx}_${ki}`); if (el) app.customAnswers[k] = el.value.trim(); });
-    saveDb(); postRemote(Object.assign({ type: "SCHOOL_APP" }, app)); alert("✅ School Application Save විය!");
+    if (Array.isArray(app.formEntries) && app.formEntries.length) {
+      app.formEntries.forEach((fe, fi) => {
+        const el = document.getElementById(`sa_fe_${idx}_${fi}`);
+        if (el) fe.value = el.value.trim();
+        if (fe.id === "fullName") app.fullName = fe.value;
+        if (fe.id === "nameWithInitials") app.nameWithInitials = fe.value;
+        if (fe.id === "address") app.address = fe.value;
+        if (fe.id === "prevSchool") app.prevSchool = fe.value;
+        if (fe.id === "gradeOrQual") app.gradeOrQual = fe.value;
+        if (fe.id === "course") app.course = fe.value;
+        if (fe.id === "medium") app.medium = fe.value;
+        if (fe.id === "guardianInfo") app.guardianInfo = fe.value;
+        if (fe.id === "whatsapp") app.whatsapp = fe.value;
+        if (fe.id === "emergencyContact") app.emergencyContact = fe.value;
+      });
+    } else {
+      app.fullName = document.getElementById(`sa_name_${idx}`).value.trim();
+      app.nameWithInitials = (document.getElementById(`sa_init_${idx}`) || {}).value || "";
+      app.prevSchool = document.getElementById(`sa_school_${idx}`).value.trim();
+      app.gradeOrQual = document.getElementById(`sa_grade_${idx}`).value.trim();
+      app.whatsapp = document.getElementById(`sa_wa_${idx}`).value.trim();
+      app.course = document.getElementById(`sa_course_${idx}`).value.trim();
+      app.medium = (document.getElementById(`sa_med_${idx}`) || {}).value || "";
+      app.address = document.getElementById(`sa_addr_${idx}`).value.trim();
+      app.guardianInfo = document.getElementById(`sa_guard_${idx}`).value.trim();
+      app.emergencyContact = (document.getElementById(`sa_emerg_${idx}`) || {}).value || "";
+    }
+    saveDb();
+    fbPutDirect(`itmi_system/${ORG_CODE}/bundle/schoolApps`, db.schoolApps);
+    postRemote(Object.assign({ type: "SCHOOL_APP" }, app));
+    alert("✅ School Application Save විය!");
   }
 
   function deleteSchoolApp(idx) { if (!confirm("Delete කරන්නද?")) return; db = loadDb(); db.schoolApps.splice(idx, 1); saveDb(); fbPutDirect(`itmi_system/${ORG_CODE}/bundle/schoolApps`, db.schoolApps); renderSchoolAppsAdmin(); }
@@ -675,21 +822,21 @@
   function downloadSchoolAppPdf(idx) {
     saveEditedSchoolApp(idx); db = loadDb(); const app = db.schoolApps[idx]; if (!app) return;
     document.querySelectorAll(".qp-print-sheet").forEach(el => el.classList.remove("active-print"));
-    const cRows = Object.entries(app.customAnswers || {}).map(([k, v]) => `<tr><th style="width:35%;">${k}</th><td>${v || "-"}</td></tr>`).join("");
+    const rows = (Array.isArray(app.formEntries) && app.formEntries.length)
+      ? app.formEntries.map(fe => `<tr><th style="width:38%;">${fe.label}</th><td>${fe.value || "-"}</td></tr>`).join("")
+      : `<tr><th style="width:38%;">Full Name</th><td><b>${app.fullName || "-"}</b></td></tr>
+         <tr><th>Name with Initials</th><td>${app.nameWithInitials || "-"}</td></tr>
+         <tr><th>Address</th><td>${app.address || "-"}</td></tr>
+         <tr><th>Last School Attended</th><td>${app.prevSchool || "-"}</td></tr>
+         <tr><th>Last Grade Attended</th><td>${app.gradeOrQual || "-"}</td></tr>
+         <tr><th>Grade Applying For</th><td>${app.course || "-"}</td></tr>
+         <tr><th>Medium of Instruction</th><td>${app.medium || "-"}</td></tr>
+         <tr><th>Mother / Father / Guardian</th><td>${app.guardianInfo || "-"}</td></tr>
+         <tr><th>Telephone / WhatsApp</th><td>${app.whatsapp || "-"}</td></tr>
+         <tr><th>Emergency Contact Person</th><td>${app.emergencyContact || "-"}</td></tr>`;
     const sheet = document.getElementById("schoolAppPdfSheet");
-    sheet.innerHTML = `<div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:12px;"><h2 style="margin:0;color:#0b4628;">${db.campusTitle} (${ORG_CODE})</h2><p style="margin:4px 0;font-weight:bold;">SCHOOL ADMISSION APPLICATION</p></div>
-      <table><tbody>
-        <tr><th style="width:35%;">සම්පූර්ණ නම</th><td><b>${app.fullName || "-"}</b></td></tr>
-        <tr><th>පෙර පාසල</th><td>${app.prevSchool || "-"}</td></tr>
-        <tr><th>ශ්‍රේණිය / සුදුසුකම්</th><td>${app.gradeOrQual || "-"}</td></tr>
-        <tr><th>NIC / උපන් දිනය</th><td>${app.nicOrDob || "-"}</td></tr>
-        <tr><th>WhatsApp</th><td>${app.whatsapp || "-"}</td></tr>
-        <tr><th>පාඨමාලාව / විෂය</th><td>${app.course || "-"}</td></tr>
-        <tr><th>ලිපිනය</th><td>${app.address || "-"}</td></tr>
-        <tr><th>භාරකරු</th><td>${app.guardianInfo || "-"}</td></tr>
-        <tr><th>අමතර සටහන්</th><td>${app.extraNotes || "-"}</td></tr>
-        ${cRows}
-      </tbody></table>`;
+    sheet.innerHTML = `<div style="text-align:center;background:#0b3d7a;color:#fff;padding:12px;margin-bottom:12px;"><h2 style="margin:0;color:#fff;border:none;">${db.campusTitle}</h2><p style="margin:4px 0;font-weight:bold;color:#fef08a;">${db.admissionSubTitle || "STUDENT ADMISSION APPLICATION"}</p></div>
+      <table><tbody>${rows}</tbody></table>`;
     sheet.classList.add("active-print"); sheet.style.display = "block"; window.print();
   }
 
@@ -697,7 +844,19 @@
     db = loadDb();
     const w = document.getElementById("schoolAppsWrap");
     w.innerHTML = db.schoolApps.length ? db.schoolApps.map((app, idx) => {
-      const cHtml = Object.keys(app.customAnswers || {}).map((k, ki) => `<div><label>${k}:</label><input type="text" id="sa_cust_${idx}_${ki}" value="${String(app.customAnswers[k] || "").replace(/"/g, "&quot;")}"></div>`).join("");
+      const fieldsHtml = (Array.isArray(app.formEntries) && app.formEntries.length)
+        ? app.formEntries.map((fe, fi) => `<div><label>${fe.label}:</label><input type="text" id="sa_fe_${idx}_${fi}" value="${String(fe.value || "").replace(/"/g, "&quot;")}"></div>`).join("")
+        : `<div><label>Full Name:</label><input type="text" id="sa_name_${idx}" value="${(app.fullName || "").replace(/"/g, "&quot;")}"></div>
+           <div><label>Name with Initials:</label><input type="text" id="sa_init_${idx}" value="${(app.nameWithInitials || "").replace(/"/g, "&quot;")}"></div>
+           <div><label>Address:</label><input type="text" id="sa_addr_${idx}" value="${(app.address || "").replace(/"/g, "&quot;")}"></div>
+           <div><label>Last School Attended:</label><input type="text" id="sa_school_${idx}" value="${(app.prevSchool || "").replace(/"/g, "&quot;")}"></div>
+           <div><label>Last Grade Attended:</label><input type="text" id="sa_grade_${idx}" value="${(app.gradeOrQual || "").replace(/"/g, "&quot;")}"></div>
+           <div><label>Grade Applying For:</label><input type="text" id="sa_course_${idx}" value="${(app.course || "").replace(/"/g, "&quot;")}"></div>
+           <div><label>Medium:</label><input type="text" id="sa_med_${idx}" value="${(app.medium || "").replace(/"/g, "&quot;")}"></div>
+           <div><label>Mother / Father / Guardian:</label><input type="text" id="sa_guard_${idx}" value="${(app.guardianInfo || "").replace(/"/g, "&quot;")}"></div>
+           <div><label>Telephone / WhatsApp:</label><input type="text" id="sa_wa_${idx}" value="${(app.whatsapp || "").replace(/"/g, "&quot;")}"></div>
+           <div><label>Emergency Contact:</label><input type="text" id="sa_emerg_${idx}" value="${(app.emergencyContact || "").replace(/"/g, "&quot;")}"></div>`;
+
       return `<div class="q-item-box">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><b>#${idx + 1} — ${app.fullName || "-"}</b>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -706,18 +865,7 @@
             <button type="button" class="btn btn-red" style="margin:0;padding:4px 9px;" onclick="deleteSchoolApp(${idx})">🗑️ Delete</button>
           </div>
         </div>
-        <div class="grid-3" style="margin-top:6px;">
-          <div><label>නම:</label><input type="text" id="sa_name_${idx}" value="${(app.fullName || "").replace(/"/g, "&quot;")}"></div>
-          <div><label>පෙර පාසල:</label><input type="text" id="sa_school_${idx}" value="${(app.prevSchool || "").replace(/"/g, "&quot;")}"></div>
-          <div><label>ශ්‍රේණිය / සුදුසුකම්:</label><input type="text" id="sa_grade_${idx}" value="${(app.gradeOrQual || "").replace(/"/g, "&quot;")}"></div>
-          <div><label>NIC / DOB:</label><input type="text" id="sa_nic_${idx}" value="${(app.nicOrDob || "").replace(/"/g, "&quot;")}"></div>
-          <div><label>WhatsApp:</label><input type="text" id="sa_wa_${idx}" value="${(app.whatsapp || "").replace(/"/g, "&quot;")}"></div>
-          <div><label>පාඨමාලාව / විෂය:</label><input type="text" id="sa_course_${idx}" value="${(app.course || "").replace(/"/g, "&quot;")}"></div>
-          <div><label>ලිපිනය:</label><input type="text" id="sa_addr_${idx}" value="${(app.address || "").replace(/"/g, "&quot;")}"></div>
-          <div><label>භාරකරු:</label><input type="text" id="sa_guard_${idx}" value="${(app.guardianInfo || "").replace(/"/g, "&quot;")}"></div>
-          <div><label>සටහන්:</label><input type="text" id="sa_notes_${idx}" value="${(app.extraNotes || "").replace(/"/g, "&quot;")}"></div>
-          ${cHtml}
-        </div>
+        <div class="grid-3" style="margin-top:6px;">${fieldsHtml}</div>
       </div>`;
     }).join("") : `<p style="color:#64748b;">School Applications නැත.</p>`;
   }
@@ -779,7 +927,7 @@
     const apps = objToArray(json.applicants);
     const sApps = objToArray(json.schoolApps);
     const subs = objToArray(json.submissions);
-    const sFields = objToArray(json.schoolFields);
+    const sch = objToArray(json.admissionSchema);
     const gal = objToArray(json.gallery);
 
     if (apps.length) {
@@ -796,7 +944,7 @@
         if (seen.has(k)) return false; seen.add(k); return true;
       });
     }
-    if (sFields.length) db.schoolFields = sFields;
+    if (sch.length) db.admissionSchema = sch;
     if (subs.length) {
       const seen = new Set();
       db.submissions = [...subs, ...db.submissions].filter(s => {
@@ -811,6 +959,8 @@
       Object.assign(db, {
         campusTitle: json.profile.campusTitle || db.campusTitle,
         campusAbout: json.profile.campusAbout || db.campusAbout,
+        admissionSubTitle: json.profile.admissionSubTitle || db.admissionSubTitle,
+        admissionContactLine: json.profile.admissionContactLine || db.admissionContactLine,
         profileName: json.profile.profileName || db.profileName,
         profileRole: json.profile.profileRole || db.profileRole,
         profileBio: json.profile.profileBio || db.profileBio,
@@ -866,7 +1016,7 @@
     const subOpts = (db.subjects || []).map(s => `<option value="${s}">${s}</option>`).join("");
     ["genSubject", "bankSubjectSelect"].forEach(id => { const el = document.getElementById(id); const prev = el.value; el.innerHTML = subOpts; if (prev && db.subjects.includes(prev)) el.value = prev; });
     document.getElementById("subjectsListView").innerHTML = db.subjects.map(s => `<span class="badge badge-ok" style="margin:3px;">${s}</span>`).join("");
-    renderGalleryAdmin(); renderSchoolCustomFields(); renderQuestionBankEditor(); renderSchoolAppsAdmin();
+    renderGalleryAdmin(); renderAdmissionSchemaEditor(); renderQuestionBankEditor(); renderSchoolAppsAdmin();
 
     document.getElementById("applicantsTableWrap").innerHTML = db.applicants.length ? `
       <table><thead><tr><th>#</th><th>නම</th><th>WhatsApp</th><th>විෂය</th><th>දිනය</th><th>Paper Link & Lock / Unlock</th></tr></thead><tbody>
@@ -894,6 +1044,6 @@
 
   document.getElementById("loginOrgBadge").innerText = ORG_CODE;
   populateConfigForm();
-<script src="items-manager.js"></script>
+</script>
 </body>
 </html>
