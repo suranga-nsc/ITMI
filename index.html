@@ -255,6 +255,7 @@
   function defaultDb() {
     return {
       orgCode: ORG_CODE, campusTitle: ORG_CODE === "ITMI" ? "ITMI CAMPUS - SRI LANKA" : `${ORG_CODE} INSTITUTE`,
+      headerSubtitle: ORG_CODE === "ITMI" ? "International Traditional Medical Institute | Ceylon Massage Therapy" : "",
       campusAbout: ORG_CODE === "ITMI" ? "International Traditional Medical Institute (CTMC Reg: GA 00291335) — Diploma in Ceylon Massage Therapy (Fellowship Diploma Level)." : `${ORG_CODE} Examination & Training Portal.`,
       admissionSubTitle: "STUDENT ADMISSION APPLICATION",
       admissionContactLine: "Tel: 0784693750",
@@ -368,6 +369,14 @@
   function applyProfileToDom() {
     document.title = `${stored.campusTitle} - Student Portal`;
     document.getElementById("hdrCampusTitle").innerText = stored.campusTitle;
+    const subEl = document.getElementById("hdrCampusSub");
+    if (subEl) {
+      const hSub = typeof stored.headerSubtitle === "string"
+        ? stored.headerSubtitle
+        : (ORG_CODE === "ITMI" ? "International Traditional Medical Institute | Ceylon Massage Therapy" : "");
+      subEl.innerText = hSub;
+      subEl.style.display = hSub.trim() ? "" : "none";
+    }
     document.getElementById("campusDetailsText").innerText = stored.campusAbout;
     document.getElementById("sheetTitleText").innerText = stored.campusTitle;
     document.getElementById("instProfileName").innerText = stored.profileName;
@@ -391,6 +400,7 @@
     if (json.profile && typeof json.profile === "object") {
       Object.assign(stored, {
         campusTitle: json.profile.campusTitle || stored.campusTitle,
+        headerSubtitle: typeof json.profile.headerSubtitle === "string" ? json.profile.headerSubtitle : stored.headerSubtitle,
         campusAbout: json.profile.campusAbout || stored.campusAbout,
         admissionSubTitle: json.profile.admissionSubTitle || stored.admissionSubTitle,
         admissionContactLine: json.profile.admissionContactLine || stored.admissionContactLine,
