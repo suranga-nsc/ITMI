@@ -116,6 +116,8 @@
         <div><label>Campus / College Title:</label><input type="text" id="cfgCampusTitle"></div>
         <div><label>Admin WhatsApp Number (Messages යන අංකය):</label><input type="text" id="cfgPhoneWa"></div>
       </div>
+      <label>Header Subtitle Line (හිස්ව තැබුවහොත් Student Portal Header යට පේළිය පෙන්වන්නේ නැත):</label>
+      <input type="text" id="cfgHeaderSub" placeholder="උදා: Ceylon Buddhist College - Gampaha (හිස්ව තැබුවහොත් සැඟවේ)">
       <div class="grid-2">
         <div><label>Admission Form Banner Subtitle:</label><input type="text" id="cfgAdmSubTitle" placeholder="STUDENT ADMISSION APPLICATION"></div>
         <div><label>Admission Form Contact / Web Line:</label><input type="text" id="cfgAdmContactLine" placeholder="Tel: 070 275 5284 | Web: www.college.lk"></div>
@@ -381,6 +383,7 @@
     return {
       orgCode: ORG_CODE,
       campusTitle: ORG_CODE === "ITMI" ? "ITMI CAMPUS - SRI LANKA" : `${ORG_CODE} INSTITUTE`,
+      headerSubtitle: ORG_CODE === "ITMI" ? "International Traditional Medical Institute | Ceylon Massage Therapy" : "",
       campusAbout: ORG_CODE === "ITMI" ? "International Traditional Medical Institute (CTMC Reg: GA 00291335) — Diploma in Ceylon Massage Therapy (Fellowship Diploma Level)." : `${ORG_CODE} Examination & Training Portal.`,
       admissionSubTitle: "STUDENT ADMISSION APPLICATION",
       admissionContactLine: "Tel: 0784693750",
@@ -630,6 +633,7 @@
     if (tInp) tInp.value = ORG_CODE;
     document.getElementById("cfgCampusTitle").value = db.campusTitle || "";
     document.getElementById("cfgPhoneWa").value = db.phoneWa || "";
+    document.getElementById("cfgHeaderSub").value = typeof db.headerSubtitle === "string" ? db.headerSubtitle : "";
     document.getElementById("cfgAdmSubTitle").value = db.admissionSubTitle || "STUDENT ADMISSION APPLICATION";
     document.getElementById("cfgAdmContactLine").value = db.admissionContactLine || `Tel: ${db.phoneWa || "0784693750"}`;
     document.getElementById("cfgProfileName").value = db.profileName || "";
@@ -652,6 +656,7 @@
     db = loadDb();
     db.campusTitle = document.getElementById("cfgCampusTitle").value.trim() || db.campusTitle;
     db.phoneWa = document.getElementById("cfgPhoneWa").value.trim() || db.phoneWa;
+    db.headerSubtitle = document.getElementById("cfgHeaderSub").value.trim();
     db.admissionSubTitle = document.getElementById("cfgAdmSubTitle").value.trim() || "STUDENT ADMISSION APPLICATION";
     db.admissionContactLine = document.getElementById("cfgAdmContactLine").value.trim() || `Tel: ${db.phoneWa}`;
     db.profileName = document.getElementById("cfgProfileName").value.trim() || db.profileName;
@@ -670,6 +675,7 @@
       type: "ORG_PROFILE",
       profile: {
         campusTitle: db.campusTitle,
+        headerSubtitle: db.headerSubtitle,
         campusAbout: db.campusAbout,
         admissionSubTitle: db.admissionSubTitle,
         admissionContactLine: db.admissionContactLine,
@@ -682,7 +688,7 @@
       gallery: db.gallery,
       admissionSchema: db.admissionSchema
     });
-    alert("✅ Profile, Photo, Admission Form & Gallery Save විය!");
+    alert("✅ Profile, Header Subtitle, Photo, Admission Form & Gallery Save විය!");
   }
 
   function addSubjectItem() {
@@ -958,6 +964,7 @@
     if (json.profile && typeof json.profile === "object") {
       Object.assign(db, {
         campusTitle: json.profile.campusTitle || db.campusTitle,
+        headerSubtitle: typeof json.profile.headerSubtitle === "string" ? json.profile.headerSubtitle : db.headerSubtitle,
         campusAbout: json.profile.campusAbout || db.campusAbout,
         admissionSubTitle: json.profile.admissionSubTitle || db.admissionSubTitle,
         admissionContactLine: json.profile.admissionContactLine || db.admissionContactLine,
